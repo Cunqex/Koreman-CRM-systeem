@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { UserPlus } from 'lucide-react';
 import { AddUserDialog, CreatedCredentials } from '@/features/users/AddUserDialog';
+import { DeleteUserDialog, EditRoleDialog } from '@/features/users/UserActions';
 import { supabase } from '@/lib/supabase';
 import { useSession } from '@/features/auth/SessionProvider';
 import { formatDate } from '@/lib/format';
@@ -15,10 +16,7 @@ import {
   Card,
   ConfirmDialog,
   DataTable,
-  Field,
-  Modal,
   PageHeader,
-  Select,
   type Column,
 } from '@/components/ui';
 
@@ -38,6 +36,7 @@ export function UsersPage() {
   const [inviteOpen, setInviteOpen] = useState(false);
   const [toggleTarget, setToggleTarget] = useState<ProfileRow | null>(null);
   const [editTarget, setEditTarget] = useState<ProfileRow | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<ProfileRow | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [created, setCreated] = useState<{
     email: string;
@@ -75,23 +74,6 @@ export function UsersPage() {
     },
     onSuccess: () => {
       setToggleTarget(null);
-      void queryClient.invalidateQueries({ queryKey: ['users'] });
-    },
-  });
-
-  const saveRole = useMutation({
-    mutationFn: async (values: { id: string; role: UserRole; parent_agent_id: string | null }) => {
-      const { error: updateError } = await supabase
-        .from('profiles')
-        .update({
-          role: values.role,
-          parent_agent_id: values.role === 'subagent' ? values.parent_agent_id : null,
-        })
-        .eq('id', values.id);
-      if (updateError) throw updateError;
-    },
-    onSuccess: () => {
-      setEditTarget(null);
       void queryClient.invalidateQueries({ queryKey: ['users'] });
     },
   });
@@ -175,6 +157,11 @@ export function UsersPage() {
                 {row.is_active ? t('users.deactivate') : t('users.activate')}
               </Button>
             )}
+            {row.role === 'admin' ? null : (
+              <Button size="sm" variant="secondary" onClick={() => setDeleteTarget(row)}>
+                {t('users.delete')}
+              </Button>
+            )}
           </div>
         ),
     },
@@ -230,13 +217,8 @@ export function UsersPage() {
         }}
       />
 
-      <EditRoleDialog
-        target={editTarget}
-        agents={agents}
-        onClose={() => setEditTarget(null)}
-        onSave={(values) => saveRole.mutate(values)}
-        saving={saveRole.isPending}
-      />
+      <EditRoleDialog target={editTarget} onClose={() => setEditTarget(null)} />
+      <DeleteUserDialog target={deleteTarget} onClose={() => setDeleteTarget(null)} />
 
       <ConfirmDialog
         open={Boolean(toggleTarget)}
@@ -254,94 +236,5 @@ export function UsersPage() {
         }}
       />
     </>
-  );
-}
-
-function EditRoleDialog({
-  target,
-  agents,
-  onClose,
-  onSave,
-  saving,
-}: {
-  target: ProfileRow | null;
-  agents: ProfileRow[];
-  onClose: () => void;
-  onSave: (values: { id: string; role: UserRole; parent_agent_id: string | null }) => void;
-  saving: boolean;
-}) {
-  const { t } = useTranslation();
-  const [role, setRole] = useState<UserRole>(target?.role ?? 'agent');
-  const [parent, setParent] = useState(target?.parent_agent_id ?? '');
-  const [touchedId, setTouchedId] = useState<string | null>(null);
-
-  // De dialoog wordt hergebruikt; bij een andere gebruiker de velden resetten.
-  if (target && touchedId !== target.id) {
-    setTouchedId(target.id);
-    setRole(target.role);
-    setParent(target.parent_agent_id ?? '');
-  }
-
-  return (
-    <Modal
-      open={Boolean(target)}
-      onClose={onClose}
-      title={target?.full_name ?? ''}
-      closeLabel={t('common.close')}
-      footer={
-        <>
-          <Button variant="secondary" onClick={onClose} disabled={saving}>
-            {t('common.cancel')}
-          </Button>
-          <Button
-            loading={saving}
-            disabled={role === 'subagent' && !parent}
-            onClick={() =>
-              target &&
-              onSave({
-                id: target.id,
-                role,
-                parent_agent_id: parent || null,
-              })
-            }
-          >
-            {t('common.save')}
-          </Button>
-        </>
-      }
-    >
-      <div className="space-y-4">
-        <Field label={t('users.role')} htmlFor="edit-role" required>
-          <Select
-            id="edit-role"
-            value={role}
-            onChange={(event) => setRole(event.target.value as UserRole)}
-          >
-            <option value="agent">{t('roles.agent')}</option>
-            <option value="subagent">{t('roles.subagent')}</option>
-            <option value="admin">{t('roles.admin')}</option>
-          </Select>
-        </Field>
-
-        {role === 'subagent' ? (
-          <Field label={t('users.parentAgent')} htmlFor="edit-parent" required>
-            <Select
-              id="edit-parent"
-              value={parent}
-              onChange={(event) => setParent(event.target.value)}
-            >
-              <option value="">—</option>
-              {agents
-                .filter((agent) => agent.id !== target?.id)
-                .map((agent) => (
-                  <option key={agent.id} value={agent.id}>
-                    {agent.full_name}
-                  </option>
-                ))}
-            </Select>
-          </Field>
-        ) : null}
-      </div>
-    </Modal>
   );
 }

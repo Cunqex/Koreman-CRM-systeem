@@ -439,7 +439,14 @@
     "copied": "Gekopieerd",
     "addAgent": "Agent toevoegen",
     "houseAccount": "Huisaccount",
-    "houseAccountOption": "Koreman (eigen beheer)"
+    "houseAccountOption": "Koreman (eigen beheer)",
+    "editTitle": "Rol wijzigen: {{name}}",
+    "changeRole": "Rol wijzigen",
+    "hasSubagents": "Deze agent heeft zelf subagenten. Ontkoppel die eerst, of koppel ze aan een andere hoofdagent.",
+    "adminWarning": "Een Koreman-account ziet en beheert alles in het portaal.",
+    "delete": "Verwijderen",
+    "deleteTitle": "{{name}} verwijderen?",
+    "deleteHelp": "Het account wordt definitief verwijderd en kan niet meer inloggen. Dit kan alleen als er nog geen architecten, activiteiten, orders, contracten, stalen of subagenten aan hangen; anders blijft alles bewaard en kun je het account deactiveren."
   },
   "audit": {
     "title": "Audit log",

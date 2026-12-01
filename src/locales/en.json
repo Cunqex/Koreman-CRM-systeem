@@ -439,7 +439,14 @@
     "copied": "Copied",
     "addAgent": "Add agent",
     "houseAccount": "House account",
-    "houseAccountOption": "Koreman (in-house)"
+    "houseAccountOption": "Koreman (in-house)",
+    "editTitle": "Change role: {{name}}",
+    "changeRole": "Change role",
+    "hasSubagents": "This agent has subagents of their own. Unlink them first, or link them to another main agent.",
+    "adminWarning": "A Koreman account sees and manages everything in the portal.",
+    "delete": "Delete",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteHelp": "The account is permanently deleted and can no longer sign in. This only works when no architects, activities, orders, contracts, samples or subagents are linked; otherwise everything is kept and you can deactivate the account."
   },
   "audit": {
     "title": "Audit log",

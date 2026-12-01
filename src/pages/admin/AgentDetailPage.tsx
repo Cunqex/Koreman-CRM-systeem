@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Pencil, Trash2 } from 'lucide-react';
+import { DeleteUserDialog, EditRoleDialog } from '@/features/users/UserActions';
 import { useTranslation } from 'react-i18next';
 import { SubagentsCard } from '@/features/users/SubagentsCard';
 import { AgentSamples } from '@/features/samples/SampleTabs';
@@ -27,6 +29,7 @@ import {
 } from '@/features/shared/badges';
 import {
   Badge,
+  Button,
   Card,
   CardBody,
   CardHeader,
@@ -43,6 +46,9 @@ export function AgentDetailPage() {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'nl') as AppLanguage;
   const [tab, setTab] = useState('overview');
+  const [editOpen, setEditOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const navigate = useNavigate();
 
   const { data: profiles = [], isLoading } = useProfiles();
   const agent = profiles.find((profile) => profile.id === agentId) ?? null;
@@ -83,7 +89,36 @@ export function AgentDetailPage() {
 
   return (
     <>
-      <PageHeader title={agent.full_name} description={agent.company_name ?? agent.email} />
+      <PageHeader
+        title={agent.full_name}
+        description={agent.company_name ?? agent.email}
+        action={
+          agent.is_house_account ? undefined : (
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="secondary"
+                icon={<Pencil className="h-4 w-4" />}
+                onClick={() => setEditOpen(true)}
+              >
+                {t('users.changeRole')}
+              </Button>
+              <Button
+                variant="secondary"
+                icon={<Trash2 className="h-4 w-4" />}
+                onClick={() => setDeleteOpen(true)}
+              >
+                {t('users.delete')}
+              </Button>
+            </div>
+          )
+        }
+      />
+      <EditRoleDialog target={editOpen ? agent : null} onClose={() => setEditOpen(false)} />
+      <DeleteUserDialog
+        target={deleteOpen ? agent : null}
+        onClose={() => setDeleteOpen(false)}
+        onDeleted={() => navigate('/agenten', { replace: true })}
+      />
 
       <Card className="mb-4">
         <CardBody className="flex flex-wrap items-center gap-2">
