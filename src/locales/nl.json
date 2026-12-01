@@ -434,7 +434,8 @@
     "createdTitle": "Account aangemaakt",
     "createdHelp": "Geef deze inloggegevens door aan de gebruiker. Het wachtwoord wordt hierna niet meer getoond; de gebruiker kan het zelf wijzigen via 'Wachtwoord vergeten'.",
     "copyCredentials": "Inloggegevens kopiëren",
-    "copied": "Gekopieerd"
+    "copied": "Gekopieerd",
+    "addAgent": "Agent toevoegen"
   },
   "audit": {
     "title": "Audit log",

@@ -434,7 +434,8 @@
     "createdTitle": "Account created",
     "createdHelp": "Pass these credentials on to the user. The password will not be shown again; the user can change it via 'Forgot password'.",
     "copyCredentials": "Copy credentials",
-    "copied": "Copied"
+    "copied": "Copied",
+    "addAgent": "Add agent"
   },
   "audit": {
     "title": "Audit log",
