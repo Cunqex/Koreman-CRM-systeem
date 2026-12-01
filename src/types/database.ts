@@ -99,6 +99,8 @@ export type ProfileRow = Timestamps & {
   parent_agent_id: string | null;
   language: 'nl' | 'en';
   is_active: boolean;
+  /** Vast account "Koreman" voor architecten die Koreman zelf beheert. */
+  is_house_account: boolean;
 };
 
 export type ContractRow = Timestamps & {

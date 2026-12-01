@@ -1,13 +1,16 @@
-import { useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { UserPlus } from 'lucide-react';
-import { AddUserDialog, CreatedCredentials } from '@/features/users/AddUserDialog';
-import { supabase } from '@/lib/supabase';
-import { useSession } from '@/features/auth/SessionProvider';
-import { formatDate } from '@/lib/format';
-import type { AppLanguage } from '@/lib/format';
-import type { ProfileRow, UserRole } from '@/types/database';
+import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { UserPlus } from "lucide-react";
+import {
+  AddUserDialog,
+  CreatedCredentials,
+} from "@/features/users/AddUserDialog";
+import { supabase } from "@/lib/supabase";
+import { useSession } from "@/features/auth/SessionProvider";
+import { formatDate } from "@/lib/format";
+import type { AppLanguage } from "@/lib/format";
+import type { ProfileRow, UserRole } from "@/types/database";
 import {
   Alert,
   Badge,
@@ -20,42 +23,49 @@ import {
   PageHeader,
   Select,
   type Column,
-} from '@/components/ui';
+} from "@/components/ui";
 
-const ROLE_TONE: Record<UserRole, 'navy' | 'blue' | 'purple'> = {
-  admin: 'navy',
-  agent: 'blue',
-  subagent: 'purple',
+const ROLE_TONE: Record<UserRole, "navy" | "blue" | "purple"> = {
+  admin: "navy",
+  agent: "blue",
+  subagent: "purple",
 };
 
 export function UsersPage() {
   const { t, i18n } = useTranslation();
-  const lang = (i18n.resolvedLanguage ?? 'nl') as AppLanguage;
+  const lang = (i18n.resolvedLanguage ?? "nl") as AppLanguage;
   const { profile } = useSession();
   const queryClient = useQueryClient();
 
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState("");
   const [inviteOpen, setInviteOpen] = useState(false);
   const [toggleTarget, setToggleTarget] = useState<ProfileRow | null>(null);
   const [editTarget, setEditTarget] = useState<ProfileRow | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
-  const [created, setCreated] = useState<{ email: string; password: string } | null>(null);
+  const [created, setCreated] = useState<{
+    email: string;
+    password: string;
+  } | null>(null);
 
-  const { data: users = [], isLoading, error } = useQuery({
-    queryKey: ['users'],
+  const {
+    data: users = [],
+    isLoading,
+    error,
+  } = useQuery({
+    queryKey: ["users"],
     queryFn: async () => {
       const { data, error: queryError } = await supabase
-        .from('profiles')
-        .select('*')
-        .order('role')
-        .order('full_name');
+        .from("profiles")
+        .select("*")
+        .order("role")
+        .order("full_name");
       if (queryError) throw queryError;
       return data;
     },
   });
 
   const agents = useMemo(
-    () => users.filter((user) => user.role === 'agent'),
+    () => users.filter((user) => user.role === "agent"),
     [users],
   );
 
@@ -67,14 +77,14 @@ export function UsersPage() {
   const setActive = useMutation({
     mutationFn: async ({ id, active }: { id: string; active: boolean }) => {
       const { error: updateError } = await supabase
-        .from('profiles')
+        .from("profiles")
         .update({ is_active: active })
-        .eq('id', id);
+        .eq("id", id);
       if (updateError) throw updateError;
     },
     onSuccess: () => {
       setToggleTarget(null);
-      void queryClient.invalidateQueries({ queryKey: ['users'] });
+      void queryClient.invalidateQueries({ queryKey: ["users"] });
     },
   });
 
@@ -85,108 +95,124 @@ export function UsersPage() {
       parent_agent_id: string | null;
     }) => {
       const { error: updateError } = await supabase
-        .from('profiles')
+        .from("profiles")
         .update({
           role: values.role,
           parent_agent_id:
-            values.role === 'subagent' ? values.parent_agent_id : null,
+            values.role === "subagent" ? values.parent_agent_id : null,
         })
-        .eq('id', values.id);
+        .eq("id", values.id);
       if (updateError) throw updateError;
     },
     onSuccess: () => {
       setEditTarget(null);
-      void queryClient.invalidateQueries({ queryKey: ['users'] });
+      void queryClient.invalidateQueries({ queryKey: ["users"] });
     },
   });
 
   const columns: Column<ProfileRow>[] = [
     {
-      key: 'name',
-      header: t('users.fullName'),
+      key: "name",
+      header: t("users.fullName"),
       sortValue: (row) => row.full_name,
       cell: (row) => (
         <div>
-          <p className="font-medium text-navy-900">{row.full_name}</p>
+          <p className="font-medium text-navy-900">
+            {row.full_name}
+            {row.is_house_account ? (
+              <Badge tone="navy" className="ml-2">
+                {t("users.houseAccount")}
+              </Badge>
+            ) : null}
+          </p>
           <p className="text-xs text-navy-400">{row.email}</p>
         </div>
       ),
     },
     {
-      key: 'role',
-      header: t('users.role'),
+      key: "role",
+      header: t("users.role"),
       sortValue: (row) => row.role,
       cell: (row) => (
         <Badge tone={ROLE_TONE[row.role]}>{t(`roles.${row.role}`)}</Badge>
       ),
     },
     {
-      key: 'parent',
-      header: t('users.parentAgent'),
+      key: "parent",
+      header: t("users.parentAgent"),
       sortValue: (row) =>
-        row.parent_agent_id ? (nameById.get(row.parent_agent_id) ?? '') : '',
+        row.parent_agent_id ? (nameById.get(row.parent_agent_id) ?? "") : "",
       cell: (row) =>
         row.parent_agent_id ? (
-          (nameById.get(row.parent_agent_id) ?? '—')
+          (nameById.get(row.parent_agent_id) ?? "—")
         ) : (
           <span className="text-navy-300">—</span>
         ),
     },
     {
-      key: 'company',
-      header: t('architect.companyName'),
-      sortValue: (row) => row.company_name ?? '',
-      cell: (row) => row.company_name ?? <span className="text-navy-300">—</span>,
+      key: "company",
+      header: t("architect.companyName"),
+      sortValue: (row) => row.company_name ?? "",
+      cell: (row) =>
+        row.company_name ?? <span className="text-navy-300">—</span>,
     },
     {
-      key: 'created',
-      header: t('common.created'),
+      key: "created",
+      header: t("common.created"),
       sortValue: (row) => row.created_at,
       cell: (row) => formatDate(row.created_at, lang),
     },
     {
-      key: 'active',
-      header: t('users.isActive'),
+      key: "active",
+      header: t("users.isActive"),
       sortValue: (row) => (row.is_active ? 1 : 0),
       cell: (row) =>
         row.is_active ? (
-          <Badge tone="green">{t('common.yes')}</Badge>
+          <Badge tone="green">{t("common.yes")}</Badge>
         ) : (
-          <Badge tone="red">{t('common.no')}</Badge>
+          <Badge tone="red">{t("common.no")}</Badge>
         ),
     },
     {
-      key: 'actions',
-      header: t('common.actions'),
-      align: 'right',
+      key: "actions",
+      header: t("common.actions"),
+      align: "right",
       sortable: false,
-      cell: (row) => (
-        <div className="flex justify-end gap-2">
-          <Button size="sm" variant="secondary" onClick={() => setEditTarget(row)}>
-            {t('common.edit')}
-          </Button>
-          {row.id === profile?.id ? null : (
+      cell: (row) =>
+        row.is_house_account ? null : (
+          <div className="flex justify-end gap-2">
             <Button
               size="sm"
-              variant={row.is_active ? 'danger' : 'secondary'}
-              onClick={() => setToggleTarget(row)}
+              variant="secondary"
+              onClick={() => setEditTarget(row)}
             >
-              {row.is_active ? t('users.deactivate') : t('users.activate')}
+              {t("common.edit")}
             </Button>
-          )}
-        </div>
-      ),
+            {row.id === profile?.id ? null : (
+              <Button
+                size="sm"
+                variant={row.is_active ? "danger" : "secondary"}
+                onClick={() => setToggleTarget(row)}
+              >
+                {row.is_active ? t("users.deactivate") : t("users.activate")}
+              </Button>
+            )}
+          </div>
+        ),
     },
   ];
 
   return (
     <>
       <PageHeader
-        title={t('users.title')}
+        title={t("users.title")}
         search={{ value: search, onChange: setSearch }}
         action={
-          <Button icon={<UserPlus className="h-4 w-4" />} onClick={() => setInviteOpen(true)}>
-            {t('users.add')}
+          <Button
+            icon={<UserPlus className="h-4 w-4" />}
+            onClick={() => setInviteOpen(true)}
+          >
+            {t("users.add")}
           </Button>
         }
       />
@@ -197,7 +223,9 @@ export function UsersPage() {
         </Alert>
       ) : null}
 
-      {created ? <CreatedCredentials {...created} onDismiss={() => setCreated(null)} /> : null}
+      {created ? (
+        <CreatedCredentials {...created} onDismiss={() => setCreated(null)} />
+      ) : null}
 
       <Card>
         <DataTable
@@ -207,7 +235,7 @@ export function UsersPage() {
           loading={isLoading}
           error={error}
           search={search}
-          initialSort={{ key: 'name', dir: 'asc' }}
+          initialSort={{ key: "name", dir: "asc" }}
         />
       </Card>
 
@@ -217,15 +245,15 @@ export function UsersPage() {
         onClose={() => setInviteOpen(false)}
         onInvited={(result) => {
           setInviteOpen(false);
-          if (result.mode === 'password' && result.password) {
+          if (result.mode === "password" && result.password) {
             setFeedback(null);
             setCreated({ email: result.email, password: result.password });
           } else {
             setCreated(null);
-            setFeedback(t('users.inviteSent'));
+            setFeedback(t("users.inviteSent"));
           }
-          void queryClient.invalidateQueries({ queryKey: ['users'] });
-          void queryClient.invalidateQueries({ queryKey: ['profiles'] });
+          void queryClient.invalidateQueries({ queryKey: ["users"] });
+          void queryClient.invalidateQueries({ queryKey: ["profiles"] });
         }}
       />
 
@@ -241,10 +269,10 @@ export function UsersPage() {
         open={Boolean(toggleTarget)}
         onClose={() => setToggleTarget(null)}
         title={
-          toggleTarget?.is_active ? t('users.deactivate') : t('users.activate')
+          toggleTarget?.is_active ? t("users.deactivate") : t("users.activate")
         }
         description={
-          toggleTarget?.is_active ? t('users.deactivateWarning') : undefined
+          toggleTarget?.is_active ? t("users.deactivateWarning") : undefined
         }
         danger={toggleTarget?.is_active}
         loading={setActive.isPending}
@@ -278,31 +306,31 @@ function EditRoleDialog({
   saving: boolean;
 }) {
   const { t } = useTranslation();
-  const [role, setRole] = useState<UserRole>(target?.role ?? 'agent');
-  const [parent, setParent] = useState(target?.parent_agent_id ?? '');
+  const [role, setRole] = useState<UserRole>(target?.role ?? "agent");
+  const [parent, setParent] = useState(target?.parent_agent_id ?? "");
   const [touchedId, setTouchedId] = useState<string | null>(null);
 
   // De dialoog wordt hergebruikt; bij een andere gebruiker de velden resetten.
   if (target && touchedId !== target.id) {
     setTouchedId(target.id);
     setRole(target.role);
-    setParent(target.parent_agent_id ?? '');
+    setParent(target.parent_agent_id ?? "");
   }
 
   return (
     <Modal
       open={Boolean(target)}
       onClose={onClose}
-      title={target?.full_name ?? ''}
-      closeLabel={t('common.close')}
+      title={target?.full_name ?? ""}
+      closeLabel={t("common.close")}
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={saving}>
-            {t('common.cancel')}
+            {t("common.cancel")}
           </Button>
           <Button
             loading={saving}
-            disabled={role === 'subagent' && !parent}
+            disabled={role === "subagent" && !parent}
             onClick={() =>
               target &&
               onSave({
@@ -312,26 +340,26 @@ function EditRoleDialog({
               })
             }
           >
-            {t('common.save')}
+            {t("common.save")}
           </Button>
         </>
       }
     >
       <div className="space-y-4">
-        <Field label={t('users.role')} htmlFor="edit-role" required>
+        <Field label={t("users.role")} htmlFor="edit-role" required>
           <Select
             id="edit-role"
             value={role}
             onChange={(event) => setRole(event.target.value as UserRole)}
           >
-            <option value="agent">{t('roles.agent')}</option>
-            <option value="subagent">{t('roles.subagent')}</option>
-            <option value="admin">{t('roles.admin')}</option>
+            <option value="agent">{t("roles.agent")}</option>
+            <option value="subagent">{t("roles.subagent")}</option>
+            <option value="admin">{t("roles.admin")}</option>
           </Select>
         </Field>
 
-        {role === 'subagent' ? (
-          <Field label={t('users.parentAgent')} htmlFor="edit-parent" required>
+        {role === "subagent" ? (
+          <Field label={t("users.parentAgent")} htmlFor="edit-parent" required>
             <Select
               id="edit-parent"
               value={parent}

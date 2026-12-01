@@ -435,7 +435,9 @@
     "createdHelp": "Pass these credentials on to the user. The password will not be shown again; the user can change it via 'Forgot password'.",
     "copyCredentials": "Copy credentials",
     "copied": "Copied",
-    "addAgent": "Add agent"
+    "addAgent": "Add agent",
+    "houseAccount": "House account",
+    "houseAccountOption": "Koreman (in-house)"
   },
   "audit": {
     "title": "Audit log",
