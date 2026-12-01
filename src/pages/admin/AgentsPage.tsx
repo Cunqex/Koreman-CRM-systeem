@@ -1,6 +1,9 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useQueryClient } from '@tanstack/react-query';
+import { UserPlus } from 'lucide-react';
+import { AddUserDialog, CreatedCredentials } from '@/features/users/AddUserDialog';
 import { useArchitects, useProfiles } from '@/features/architects/queries';
 import { useContracts } from '@/features/contracts/queries';
 import {
@@ -12,7 +15,9 @@ import { useOrders } from '@/features/orders/queries';
 import { money, number, percent } from '@/lib/format';
 import type { ProfileRow } from '@/types/database';
 import {
+  Alert,
   Badge,
+  Button,
   Card,
   DataTable,
   PageHeader,
@@ -31,6 +36,10 @@ export function AgentsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
+  const [addOpen, setAddOpen] = useState(false);
+  const [created, setCreated] = useState<{ email: string; password: string } | null>(null);
+  const [invited, setInvited] = useState(false);
+  const queryClient = useQueryClient();
 
   const { data: profiles = [], isLoading, error } = useProfiles();
   const { data: architects = [] } = useArchitects();
@@ -154,7 +163,20 @@ export function AgentsPage() {
       <PageHeader
         title={t('nav.agents')}
         search={{ value: search, onChange: setSearch }}
+        action={
+          <Button icon={<UserPlus className="h-4 w-4" />} onClick={() => setAddOpen(true)}>
+            {t('users.addAgent')}
+          </Button>
+        }
       />
+
+      {invited ? (
+        <Alert tone="success" className="mb-4">
+          {t('users.inviteSent')}
+        </Alert>
+      ) : null}
+      {created ? <CreatedCredentials {...created} onDismiss={() => setCreated(null)} /> : null}
+
       <Card>
         <DataTable
           columns={columns}
@@ -168,6 +190,25 @@ export function AgentsPage() {
           emptyTitle={t('nav.agents')}
         />
       </Card>
+
+      <AddUserDialog
+        open={addOpen}
+        defaultRole="agent"
+        agents={profiles.filter((profile) => profile.role === 'agent')}
+        onClose={() => setAddOpen(false)}
+        onInvited={(result) => {
+          setAddOpen(false);
+          if (result.mode === 'password' && result.password) {
+            setInvited(false);
+            setCreated({ email: result.email, password: result.password });
+          } else {
+            setCreated(null);
+            setInvited(true);
+          }
+          void queryClient.invalidateQueries({ queryKey: ['profiles'] });
+          void queryClient.invalidateQueries({ queryKey: ['users'] });
+        }}
+      />
     </>
   );
 }
