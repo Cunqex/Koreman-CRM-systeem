@@ -6,6 +6,7 @@ import {
   CalendarCheck,
   FileSignature,
   FileText,
+  Layers,
   LayoutDashboard,
   ScrollText,
   Users,
@@ -54,6 +55,12 @@ const main: NavItem[] = [
     to: '/activiteiten',
     labelKey: 'activities',
     icon: CalendarCheck,
+    roles: ['admin', 'agent', 'subagent'],
+  },
+  {
+    to: '/stalen',
+    labelKey: 'samples',
+    icon: Layers,
     roles: ['admin', 'agent', 'subagent'],
   },
   {

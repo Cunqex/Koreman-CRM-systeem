@@ -103,6 +103,42 @@ export type ProfileRow = Timestamps & {
   is_house_account: boolean;
 };
 
+export type SampleRow = {
+  id: string;
+  sample_no: string;
+  design: string | null;
+  collection: string | null;
+  color: string | null;
+  size_cm: string | null;
+  price: string | null;
+  material: string | null;
+  quality: string | null;
+  quantity: number;
+  status: string;
+  holder_name: string | null;
+  holder_type: string | null;
+  agent_id: string | null;
+  architect_id: string | null;
+  lent_at: string | null;
+  return_expected: string | null;
+  notes: string | null;
+  photo_front: string | null;
+  photo_back: string | null;
+  sheet_row: number | null;
+  synced_at: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export type SampleHolderAliasRow = {
+  id: string;
+  name: string;
+  agent_id: string | null;
+  architect_id: string | null;
+  created_at: string;
+  created_by: string | null;
+};
+
 export type ContractRow = Timestamps & {
   id: string;
   agent_id: string;
@@ -440,6 +476,8 @@ export type Database = {
       order_lines: Table<OrderLineRow>;
       commission_entries: Table<CommissionEntryRow>;
       claim_actions: Table<ClaimActionRow>;
+      samples: Table<SampleRow>;
+      sample_holder_aliases: Table<SampleHolderAliasRow>;
       audit_log: Table<AuditLogRow>;
       notifications: Table<NotificationRow>;
     };

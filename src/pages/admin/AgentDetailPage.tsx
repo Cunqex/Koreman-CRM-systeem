@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { AgentSamples } from '@/features/samples/SampleTabs';
 import { useArchitects, useProfiles } from '@/features/architects/queries';
 import { useContracts, useContractRegions } from '@/features/contracts/queries';
 import { TargetTable } from '@/features/contracts/TargetTable';
@@ -78,6 +79,7 @@ export function AgentDetailPage() {
     { key: 'activities', label: t('activity.other') },
     { key: 'projects', label: t('project.other') },
     { key: 'orders', label: t('order.other') },
+    { key: 'samples', label: t('samples.title') },
     { key: 'commission', label: t('commission.one') },
     { key: 'contract', label: t('contract.one') },
     { key: 'claims', label: t('claimAction.title') },
@@ -150,6 +152,7 @@ export function AgentDetailPage() {
         {tab === 'activities' ? <AgentActivities agentId={agent.id} /> : null}
         {tab === 'projects' ? <AgentProjects agentId={agent.id} /> : null}
         {tab === 'orders' ? <AgentOrders agentId={agent.id} /> : null}
+        {tab === 'samples' ? <AgentSamples agentId={agent.id} /> : null}
         {tab === 'commission' ? <AgentCommission agentId={agent.id} /> : null}
         {tab === 'contract' ? (
           contract ? (

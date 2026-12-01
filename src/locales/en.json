@@ -79,7 +79,8 @@
     "subagents": "Subagents",
     "notifications": "Notifications",
     "profile": "Profile",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "samples": "Samples"
   },
   "roles": {
     "admin": "Koreman",
@@ -472,5 +473,42 @@
     "genericTitle": "Something went wrong",
     "genericBody": "Try reloading the page. If the problem persists, contact Koreman.",
     "reload": "Reload page"
+  },
+  "samples": {
+    "title": "Samples",
+    "sample": "Sample",
+    "sampleNo": "Sample no.",
+    "collection": "Collection",
+    "color": "Colour",
+    "size": "Size (cm)",
+    "price": "Price / m²",
+    "material": "Material",
+    "quality": "Quality",
+    "quantity": "Quantity",
+    "status": "Status",
+    "holder": "Held by",
+    "lentAt": "Lent on",
+    "returnExpected": "Return expected",
+    "daysOutLabel": "Days out",
+    "daysOut_one": "{{count}} day out",
+    "daysOut_other": "{{count}} days out",
+    "notes": "Notes",
+    "front": "Front",
+    "back": "Back",
+    "overdue": "Overdue",
+    "filterLent": "Lent out",
+    "filterStock": "In stock",
+    "kpiTotal": "Total samples",
+    "unmatched": "To be linked",
+    "empty": "No samples here yet.",
+    "excelLeading": "The sample list in Excel (OneDrive) is leading and is read automatically every morning. Make changes in Excel.",
+    "syncedAt": "Last read from Excel: {{at}}",
+    "linkTitle": "Link names from Excel",
+    "linkHelp": "These names from 'In bezit van' don't belong to anyone in the portal yet. Link them once; future syncs reuse the link.",
+    "countSamples_one": "{{count}} sample",
+    "countSamples_other": "{{count}} samples",
+    "chooseTarget": "Choose agent or architect…",
+    "linkTo": "Link {{name}} to",
+    "link": "Link"
   }
 }

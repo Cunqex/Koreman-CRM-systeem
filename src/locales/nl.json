@@ -79,7 +79,8 @@
     "subagents": "Subagenten",
     "notifications": "Meldingen",
     "profile": "Profiel",
-    "signOut": "Uitloggen"
+    "signOut": "Uitloggen",
+    "samples": "Stalen"
   },
   "roles": {
     "admin": "Koreman",
@@ -472,5 +473,42 @@
     "genericTitle": "Er ging iets mis",
     "genericBody": "Probeer de pagina te herladen. Blijft het misgaan, neem dan contact op met Koreman.",
     "reload": "Pagina herladen"
+  },
+  "samples": {
+    "title": "Stalen",
+    "sample": "Staal",
+    "sampleNo": "Staal-nr",
+    "collection": "Collectie",
+    "color": "Kleur",
+    "size": "Afmeting (cm)",
+    "price": "Prijs / m²",
+    "material": "Materiaal",
+    "quality": "Kwaliteit",
+    "quantity": "Aantal",
+    "status": "Status",
+    "holder": "Ligt bij",
+    "lentAt": "Uitgeleend op",
+    "returnExpected": "Retour verwacht",
+    "daysOutLabel": "Dagen uit",
+    "daysOut_one": "{{count}} dag uit",
+    "daysOut_other": "{{count}} dagen uit",
+    "notes": "Opmerkingen",
+    "front": "Voorkant",
+    "back": "Achterkant",
+    "overdue": "Te laat retour",
+    "filterLent": "Uitgeleend",
+    "filterStock": "Op voorraad",
+    "kpiTotal": "Totaal stalen",
+    "unmatched": "Nog te koppelen",
+    "empty": "Er liggen hier nog geen stalen.",
+    "excelLeading": "De stalenlijst in Excel (OneDrive) is leidend en wordt elke ochtend automatisch ingelezen. Wijzigingen doe je in Excel.",
+    "syncedAt": "Laatst ingelezen uit Excel: {{at}}",
+    "linkTitle": "Namen uit Excel koppelen",
+    "linkHelp": "Deze namen uit 'In bezit van' horen nog bij niemand in het portaal. Koppel ze één keer; volgende syncs gebruiken dezelfde koppeling.",
+    "countSamples_one": "{{count}} staal",
+    "countSamples_other": "{{count}} stalen",
+    "chooseTarget": "Kies agent of architect…",
+    "linkTo": "Koppel {{name}} aan",
+    "link": "Koppelen"
   }
 }

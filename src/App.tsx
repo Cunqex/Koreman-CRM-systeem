@@ -41,6 +41,9 @@ const ArchitectDetailPage = lazy(() =>
 const ProjectsPage = lazy(() =>
   import('@/pages/projects/ProjectsPage').then((m) => ({ default: m.ProjectsPage })),
 );
+const SamplesPage = lazy(() =>
+  import('@/pages/samples/SamplesPage').then((m) => ({ default: m.SamplesPage })),
+);
 const ActivitiesPage = lazy(() =>
   import('@/pages/activities/ActivitiesPage').then((m) => ({ default: m.ActivitiesPage })),
 );
@@ -164,6 +167,8 @@ export default function App() {
                 <Route path="architecten/:architectId" element={<ArchitectDetailPage />} />
 
                 <Route path="activiteiten" element={<ActivitiesPage />} />
+
+                <Route path="stalen" element={<SamplesPage />} />
 
                 <Route path="projecten" element={<ProjectsPage />} />
                 <Route path="projecten/:projectId" element={<ProjectsPage />} />

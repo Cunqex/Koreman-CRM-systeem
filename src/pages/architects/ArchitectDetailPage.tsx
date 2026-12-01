@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { ArchitectSamples } from '@/features/samples/SampleTabs';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Mail, MapPin, Phone, Globe, Pencil } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
@@ -172,6 +173,7 @@ export function ArchitectDetailPage() {
     { key: 'projects', label: t('project.other') },
     { key: 'orders', label: t('order.other') },
     { key: 'documents', label: t('document.other') },
+    { key: 'samples', label: t('samples.title') },
     { key: 'commission', label: t('commission.one') },
     ...(isAdmin ? [{ key: 'history', label: t('audit.title') }] : []),
   ];
@@ -314,6 +316,7 @@ export function ArchitectDetailPage() {
           <DocumentsTab architectId={architect.id} canEdit={canEdit} />
         ) : null}
         {tab === 'commission' ? <CommissionTab architectId={architect.id} /> : null}
+        {tab === 'samples' ? <ArchitectSamples architectId={architect.id} /> : null}
         {tab === 'history' && isAdmin ? (
           <HistoryTab architectId={architect.id} />
         ) : null}
