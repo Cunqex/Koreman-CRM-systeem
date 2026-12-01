@@ -12,7 +12,7 @@ with contract_years as (
     c.agent_id,
     gs.n as contract_year,
     (c.start_date + make_interval(years => gs.n - 1))::date as year_start,
-    (c.start_date + make_interval(years => gs.n) - 1)::date as year_end
+    ((c.start_date + make_interval(years => gs.n))::date - 1) as year_end
   from public.contracts c
   cross join lateral generate_series(
     1,

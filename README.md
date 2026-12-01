@@ -139,7 +139,15 @@ set role = 'admin', is_active = true;
 ```
 
 Log daarna in en doorloop de MFA-enrolment. Herhaal dit voor het tweede
-Koreman-account. Alle verdere gebruikers gaan via **Gebruikers → uitnodigen**.
+Koreman-account. Alle verdere gebruikers gaan via **Gebruikers → Gebruiker
+toevoegen**. Daar kies je:
+
+- **Direct aanmaken**: je zet zelf een wachtwoord (er staat al een sterk
+  gegenereerd wachtwoord klaar). Het account werkt meteen en er gaat geen mail
+  uit. Na het aanmaken zie je de inloggegevens één keer, met een knop om ze te
+  kopiëren.
+- **Uitnodigen per e-mail**: de gebruiker krijgt een link en kiest zelf een
+  wachtwoord.
 
 ### 7. GitHub secrets instellen
 

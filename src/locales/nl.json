@@ -423,7 +423,18 @@
     "deactivate": "Deactiveren",
     "activate": "Activeren",
     "inviteSent": "De uitnodiging is verstuurd.",
-    "deactivateWarning": "Inloggen wordt geblokkeerd. De gegevens blijven bewaard."
+    "deactivateWarning": "Inloggen wordt geblokkeerd. De gegevens blijven bewaard.",
+    "add": "Gebruiker toevoegen",
+    "create": "Account aanmaken",
+    "modePassword": "Direct aanmaken",
+    "modeInvite": "Uitnodigen per e-mail",
+    "modePasswordHelp": "Je stelt zelf het wachtwoord in. Het account werkt meteen, er gaat geen e-mail uit. Geef de inloggegevens zelf door.",
+    "modeInviteHelp": "De gebruiker krijgt een e-mail met een link om zelf een wachtwoord te kiezen.",
+    "generatePassword": "Nieuw wachtwoord genereren",
+    "createdTitle": "Account aangemaakt",
+    "createdHelp": "Geef deze inloggegevens door aan de gebruiker. Het wachtwoord wordt hierna niet meer getoond; de gebruiker kan het zelf wijzigen via 'Wachtwoord vergeten'.",
+    "copyCredentials": "Inloggegevens kopiëren",
+    "copied": "Gekopieerd"
   },
   "audit": {
     "title": "Audit log",

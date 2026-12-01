@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { UserPlus } from 'lucide-react';
+import { Copy, KeyRound, Mail, RefreshCw, UserPlus } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useSession } from '@/features/auth/SessionProvider';
 import { formatDate } from '@/lib/format';
@@ -39,6 +39,7 @@ export function UsersPage() {
   const [toggleTarget, setToggleTarget] = useState<ProfileRow | null>(null);
   const [editTarget, setEditTarget] = useState<ProfileRow | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [created, setCreated] = useState<{ email: string; password: string } | null>(null);
 
   const { data: users = [], isLoading, error } = useQuery({
     queryKey: ['users'],
@@ -185,7 +186,7 @@ export function UsersPage() {
         search={{ value: search, onChange: setSearch }}
         action={
           <Button icon={<UserPlus className="h-4 w-4" />} onClick={() => setInviteOpen(true)}>
-            {t('users.invite')}
+            {t('users.add')}
           </Button>
         }
       />
@@ -195,6 +196,8 @@ export function UsersPage() {
           {feedback}
         </Alert>
       ) : null}
+
+      {created ? <CreatedCredentials {...created} onDismiss={() => setCreated(null)} /> : null}
 
       <Card>
         <DataTable
@@ -212,9 +215,15 @@ export function UsersPage() {
         open={inviteOpen}
         agents={agents}
         onClose={() => setInviteOpen(false)}
-        onInvited={() => {
+        onInvited={(result) => {
           setInviteOpen(false);
-          setFeedback(t('users.inviteSent'));
+          if (result.mode === 'password' && result.password) {
+            setFeedback(null);
+            setCreated({ email: result.email, password: result.password });
+          } else {
+            setCreated(null);
+            setFeedback(t('users.inviteSent'));
+          }
           void queryClient.invalidateQueries({ queryKey: ['users'] });
         }}
       />
@@ -259,9 +268,12 @@ function InviteDialog({
   open: boolean;
   agents: ProfileRow[];
   onClose: () => void;
-  onInvited: () => void;
+  onInvited: (result: { mode: CreateMode; email: string; password?: string }) => void;
 }) {
   const { t } = useTranslation();
+  const [mode, setMode] = useState<CreateMode>('password');
+  const [password, setPassword] = useState(() => generatePassword());
+  const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [fullName, setFullName] = useState('');
   const [role, setRole] = useState<UserRole>('agent');
@@ -282,7 +294,10 @@ function InviteDialog({
           full_name: fullName,
           role,
           company_name: company || null,
+          phone: phone || null,
           parent_agent_id: role === 'subagent' ? parent : null,
+          mode,
+          password: mode === 'password' ? password : undefined,
           redirect_to: `${window.location.origin}${window.location.pathname}#/wachtwoord-herstellen`,
         },
       },
@@ -291,22 +306,31 @@ function InviteDialog({
     setBusy(false);
 
     const failure =
-      invokeError?.message ?? (data as { error?: string } | null)?.error;
+      (data as { error?: string } | null)?.error ??
+      (await readFunctionError(invokeError));
     if (failure) {
       setError(failure);
       return;
     }
 
+    const result = {
+      mode,
+      email: email.trim().toLowerCase(),
+      password: mode === 'password' ? password : undefined,
+    };
     setEmail('');
     setFullName('');
     setCompany('');
+    setPhone('');
     setParent('');
     setRole('agent');
-    onInvited();
+    setPassword(generatePassword());
+    onInvited(result);
   }
 
   const invalid =
     !email.includes('@') ||
+    (mode === 'password' && password.length < 10) ||
     fullName.trim().length < 2 ||
     (role === 'subagent' && !parent);
 
@@ -314,7 +338,7 @@ function InviteDialog({
     <Modal
       open={open}
       onClose={onClose}
-      title={t('users.invite')}
+      title={t('users.add')}
       closeLabel={t('common.close')}
       footer={
         <>
@@ -322,13 +346,42 @@ function InviteDialog({
             {t('common.cancel')}
           </Button>
           <Button onClick={() => void invite()} loading={busy} disabled={invalid}>
-            {t('users.invite')}
+            {mode === 'password' ? t('users.create') : t('users.invite')}
           </Button>
         </>
       }
     >
       <div className="space-y-4">
         {error ? <Alert tone="error">{error}</Alert> : null}
+
+        <div className="grid grid-cols-2 gap-2 rounded-xl bg-canvas p-1" role="radiogroup">
+          {(
+            [
+              { value: 'password', icon: <KeyRound className="h-4 w-4" />, label: t('users.modePassword') },
+              { value: 'invite', icon: <Mail className="h-4 w-4" />, label: t('users.modeInvite') },
+            ] as const
+          ).map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              role="radio"
+              aria-checked={mode === option.value}
+              onClick={() => setMode(option.value)}
+              className={
+                'flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition ' +
+                (mode === option.value
+                  ? 'bg-navy-900 text-white'
+                  : 'text-navy-500 hover:text-navy-900')
+              }
+            >
+              {option.icon}
+              {option.label}
+            </button>
+          ))}
+        </div>
+        <p className="text-xs text-navy-400">
+          {mode === 'password' ? t('users.modePasswordHelp') : t('users.modeInviteHelp')}
+        </p>
 
         <Field label={t('auth.email')} htmlFor="invite-email" required>
           <Input
@@ -352,6 +405,15 @@ function InviteDialog({
             id="invite-company"
             value={company}
             onChange={(event) => setCompany(event.target.value)}
+          />
+        </Field>
+
+        <Field label={t('architect.phone')} htmlFor="invite-phone">
+          <Input
+            id="invite-phone"
+            type="tel"
+            value={phone}
+            onChange={(event) => setPhone(event.target.value)}
           />
         </Field>
 
@@ -381,6 +443,31 @@ function InviteDialog({
                 </option>
               ))}
             </Select>
+          </Field>
+        ) : null}
+
+        {mode === 'password' ? (
+          <Field label={t('auth.password')} htmlFor="invite-password" required>
+            <div className="flex gap-2">
+              <Input
+                id="invite-password"
+                value={password}
+                autoComplete="new-password"
+                onChange={(event) => setPassword(event.target.value)}
+                className="font-mono"
+              />
+              <Button
+                type="button"
+                variant="secondary"
+                icon={<RefreshCw className="h-4 w-4" />}
+                onClick={() => setPassword(generatePassword())}
+                aria-label={t('users.generatePassword')}
+                title={t('users.generatePassword')}
+              />
+            </div>
+            {password.length > 0 && password.length < 10 ? (
+              <p className="mt-1 text-xs text-status-redfg">{t('auth.passwordTooShort')}</p>
+            ) : null}
           </Field>
         ) : null}
       </div>
@@ -478,5 +565,75 @@ function EditRoleDialog({
         ) : null}
       </div>
     </Modal>
+  );
+}
+
+type CreateMode = 'invite' | 'password';
+
+// Leesbaar maar sterk: geen verwarrende tekens als 0/O en 1/l/I.
+function generatePassword(length = 14) {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%';
+  const values = new Uint32Array(length);
+  crypto.getRandomValues(values);
+  return Array.from(values, (value) => chars[value % chars.length]).join('');
+}
+
+// supabase.functions.invoke geeft bij een 4xx alleen "non-2xx status code";
+// de echte melding zit in de response-body.
+async function readFunctionError(error: unknown): Promise<string | null> {
+  if (!error) return null;
+  const context = (error as { context?: Response }).context;
+  if (context && typeof context.json === 'function') {
+    try {
+      const body = (await context.json()) as { error?: string };
+      if (body?.error) return body.error;
+    } catch {
+      // geen JSON-body; val terug op de algemene melding
+    }
+  }
+  return (error as { message?: string }).message ?? 'Onbekende fout';
+}
+
+function CreatedCredentials({
+  email,
+  password,
+  onDismiss,
+}: {
+  email: string;
+  password: string;
+  onDismiss: () => void;
+}) {
+  const { t } = useTranslation();
+  const [copied, setCopied] = useState(false);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(
+        `${t('auth.email')}: ${email}\n${t('auth.password')}: ${password}\n${window.location.origin}${window.location.pathname}`,
+      );
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  return (
+    <Alert tone="success" title={t('users.createdTitle')} className="mb-4">
+      <p className="mb-2">{t('users.createdHelp')}</p>
+      <dl className="mb-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+        <dt className="font-medium">{t('auth.email')}</dt>
+        <dd className="break-all">{email}</dd>
+        <dt className="font-medium">{t('auth.password')}</dt>
+        <dd className="break-all font-mono">{password}</dd>
+      </dl>
+      <div className="flex gap-2">
+        <Button size="sm" variant="secondary" icon={<Copy className="h-4 w-4" />} onClick={() => void copy()}>
+          {copied ? t('users.copied') : t('users.copyCredentials')}
+        </Button>
+        <Button size="sm" variant="secondary" onClick={onDismiss}>
+          {t('common.close')}
+        </Button>
+      </div>
+    </Alert>
   );
 }

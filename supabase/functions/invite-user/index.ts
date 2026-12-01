@@ -1,4 +1,10 @@
-// Nodigt een nieuwe gebruiker uit en maakt meteen het profiel aan.
+// Maakt een nieuwe gebruiker aan en meteen het profiel erbij.
+//
+// Twee manieren:
+// - mode 'invite' (standaard): Supabase mailt een uitnodigingslink.
+// - mode 'password': Koreman zet zelf een wachtwoord; het account is direct
+//   bruikbaar, er gaat geen mail uit. Handig als de mail niet aankomt of als
+//   je iemand ter plekke wilt aanmaken.
 //
 // Er is geen zelfregistratie: alleen een admin mét tweestapsverificatie mag
 // uitnodigen. De service role key blijft in deze functie en komt nooit in de
@@ -17,7 +23,11 @@ type InvitePayload = {
   company_name?: string | null;
   language?: 'nl' | 'en';
   redirect_to?: string;
+  mode?: 'invite' | 'password';
+  password?: string;
 };
+
+const MIN_PASSWORD_LENGTH = 10;
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -92,18 +102,41 @@ Deno.serve(async (req) => {
     return json({ error: 'Alleen een subagent hangt onder een hoofdagent.' }, 400);
   }
 
+  const mode = payload.mode ?? 'invite';
+  if (!['invite', 'password'].includes(mode)) {
+    return json({ error: 'Onbekende manier van aanmaken.' }, 400);
+  }
+  if (mode === 'password' && (payload.password ?? '').length < MIN_PASSWORD_LENGTH) {
+    return json(
+      { error: `Het wachtwoord moet minimaal ${MIN_PASSWORD_LENGTH} tekens zijn.` },
+      400,
+    );
+  }
+
   const admin = createClient(supabaseUrl, serviceKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
   const { data: invited, error: inviteError } =
-    await admin.auth.admin.inviteUserByEmail(email, {
-      redirectTo: payload.redirect_to,
-    });
+    mode === 'password'
+      ? await admin.auth.admin.createUser({
+          email,
+          password: payload.password!,
+          email_confirm: true,
+          user_metadata: { full_name: fullName },
+        })
+      : await admin.auth.admin.inviteUserByEmail(email, {
+          redirectTo: payload.redirect_to,
+        });
 
   if (inviteError || !invited.user) {
+    const message = inviteError?.message ?? '';
     return json(
-      { error: inviteError?.message ?? 'Uitnodigen is niet gelukt.' },
+      {
+        error: /already|registered|exists/i.test(message)
+          ? 'Er bestaat al een account met dit e-mailadres.'
+          : message || 'Aanmaken is niet gelukt.',
+      },
       400,
     );
   }
@@ -134,5 +167,5 @@ Deno.serve(async (req) => {
     );
   }
 
-  return json({ user_id: invited.user.id, email });
+  return json({ user_id: invited.user.id, email, mode });
 });

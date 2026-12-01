@@ -423,7 +423,18 @@
     "deactivate": "Deactivate",
     "activate": "Activate",
     "inviteSent": "The invitation has been sent.",
-    "deactivateWarning": "Signing in will be blocked. The data is retained."
+    "deactivateWarning": "Signing in will be blocked. The data is retained.",
+    "add": "Add user",
+    "create": "Create account",
+    "modePassword": "Create directly",
+    "modeInvite": "Invite by email",
+    "modePasswordHelp": "You set the password yourself. The account works immediately and no email is sent. Pass the credentials on yourself.",
+    "modeInviteHelp": "The user receives an email with a link to choose their own password.",
+    "generatePassword": "Generate new password",
+    "createdTitle": "Account created",
+    "createdHelp": "Pass these credentials on to the user. The password will not be shown again; the user can change it via 'Forgot password'.",
+    "copyCredentials": "Copy credentials",
+    "copied": "Copied"
   },
   "audit": {
     "title": "Audit log",
