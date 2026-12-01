@@ -53,8 +53,9 @@ export function MfaPage() {
         await supabase.auth.mfa.unenroll({ factorId: stale.id });
       }
 
-      const { data: enrolled, error: enrollError } =
-        await supabase.auth.mfa.enroll({ factorType: 'totp' });
+      const { data: enrolled, error: enrollError } = await supabase.auth.mfa.enroll({
+        factorType: 'totp',
+      });
       if (!active) return;
 
       if (enrollError || !enrolled) {
@@ -106,11 +107,7 @@ export function MfaPage() {
   return (
     <AuthLayout
       title={t('auth.mfaTitle')}
-      subtitle={
-        mode === 'enroll'
-          ? t('auth.mfaEnrollSubtitle')
-          : t('auth.mfaVerifySubtitle')
-      }
+      subtitle={mode === 'enroll' ? t('auth.mfaEnrollSubtitle') : t('auth.mfaVerifySubtitle')}
       footer={
         <p className="text-center">
           <button
@@ -160,19 +157,12 @@ export function MfaPage() {
               maxLength={6}
               autoFocus
               value={code}
-              onChange={(event) =>
-                setCode(event.target.value.replace(/\D/g, '').slice(0, 6))
-              }
+              onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
               className="text-center text-lg tracking-[0.4em]"
             />
           </Field>
 
-          <Button
-            type="submit"
-            loading={busy}
-            disabled={code.length !== 6}
-            className="w-full"
-          >
+          <Button type="submit" loading={busy} disabled={code.length !== 6} className="w-full">
             {mode === 'enroll' ? t('auth.mfaEnroll') : t('auth.mfaVerify')}
           </Button>
         </form>

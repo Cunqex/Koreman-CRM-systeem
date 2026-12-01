@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { supabase } from '@/lib/supabase';
+import { emailRedirectUrl } from '@/lib/authRedirect';
 import { AuthLayout } from '@/components/layout/AuthLayout';
 import { Alert, Button, Field, Input } from '@/components/ui';
 
@@ -13,7 +14,7 @@ type FormValues = z.infer<typeof schema>;
 
 /** De redirect moet exact in Supabase > Authentication > URL Configuration staan. */
 function resetRedirectUrl() {
-  return `${window.location.origin}${window.location.pathname}#/wachtwoord-herstellen`;
+  return emailRedirectUrl();
 }
 
 export function ForgotPasswordPage() {
@@ -41,10 +42,7 @@ export function ForgotPasswordPage() {
       subtitle={t('auth.forgotSubtitle')}
       footer={
         <p className="text-center">
-          <Link
-            to="/login"
-            className="text-sm font-medium text-accent-blue hover:underline"
-          >
+          <Link to="/login" className="text-sm font-medium text-accent-blue hover:underline">
             {t('auth.backToSignIn')}
           </Link>
         </p>

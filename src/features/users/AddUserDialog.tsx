@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Copy, KeyRound, Mail, RefreshCw } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { emailRedirectUrl } from '@/lib/authRedirect';
 import type { ProfileRow, UserRole } from '@/types/database';
 import { Alert, Button, Field, Input, Modal, Select } from '@/components/ui';
 
@@ -50,7 +51,7 @@ export function AddUserDialog({
         parent_agent_id: role === 'subagent' ? parent : null,
         mode,
         password: mode === 'password' ? password : undefined,
-        redirect_to: `${window.location.origin}${window.location.pathname}#/wachtwoord-herstellen`,
+        redirect_to: emailRedirectUrl(),
       },
     });
 

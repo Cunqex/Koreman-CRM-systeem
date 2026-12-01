@@ -116,7 +116,8 @@
     "mfaEnroll": "Activate",
     "mfaInvalidCode": "The code is incorrect or has expired.",
     "mfaSecretManual": "Or enter this key manually:",
-    "sessionExpired": "Your session has expired. Please sign in again."
+    "sessionExpired": "Your session has expired. Please sign in again.",
+    "linkExpired": "This link has expired or was already used. Ask Koreman for a new invitation, or use \"Forgot password\"."
   },
   "architect": {
     "one": "Architect",

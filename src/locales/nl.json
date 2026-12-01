@@ -116,7 +116,8 @@
     "mfaEnroll": "Activeren",
     "mfaInvalidCode": "De code is onjuist of verlopen.",
     "mfaSecretManual": "Of voer deze sleutel handmatig in:",
-    "sessionExpired": "Je sessie is verlopen. Log opnieuw in."
+    "sessionExpired": "Je sessie is verlopen. Log opnieuw in.",
+    "linkExpired": "Deze link is verlopen of al gebruikt. Vraag Koreman om een nieuwe uitnodiging, of gebruik \"Wachtwoord vergeten\"."
   },
   "architect": {
     "one": "Architect",

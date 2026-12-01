@@ -22,9 +22,7 @@ export function LoginPage() {
   const location = useLocation();
   const [params] = useSearchParams();
   const [error, setError] = useState<string | null>(
-    params.get('reden') === 'gedeactiveerd'
-      ? t('auth.accountDeactivated')
-      : null,
+    params.get('reden') === 'gedeactiveerd' ? t('auth.accountDeactivated') : null,
   );
 
   const {
@@ -69,13 +67,10 @@ export function LoginPage() {
     <AuthLayout
       title={t('auth.signInTitle')}
       subtitle={t('auth.signInSubtitle')}
-      footer={
-        <p className="text-center text-xs text-navy-400">
-          {t('auth.noSelfRegistration')}
-        </p>
-      }
+      footer={<p className="text-center text-xs text-navy-400">{t('auth.noSelfRegistration')}</p>}
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+        {params.get('fout') ? <Alert tone="warning">{t('auth.linkExpired')}</Alert> : null}
         {error ? <Alert tone="error">{error}</Alert> : null}
 
         <Field
