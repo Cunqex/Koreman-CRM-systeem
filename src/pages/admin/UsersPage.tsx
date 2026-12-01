@@ -570,12 +570,30 @@ function EditRoleDialog({
 
 type CreateMode = 'invite' | 'password';
 
-// Leesbaar maar sterk: geen verwarrende tekens als 0/O en 1/l/I.
+// Leesbaar maar sterk: geen verwarrende tekens als 0/O en 1/l/I. Bevat altijd
+// minstens één kleine letter, hoofdletter, cijfer en symbool, zodat het door
+// de wachtwoordeisen van Supabase komt.
 function generatePassword(length = 14) {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%';
-  const values = new Uint32Array(length);
-  crypto.getRandomValues(values);
-  return Array.from(values, (value) => chars[value % chars.length]).join('');
+  const groups = [
+    'abcdefghijkmnpqrstuvwxyz',
+    'ABCDEFGHJKLMNPQRSTUVWXYZ',
+    '23456789',
+    '!@#$%',
+  ];
+  const all = groups.join('');
+  const random = (max: number) => {
+    const value = new Uint32Array(1);
+    crypto.getRandomValues(value);
+    return value[0] % max;
+  };
+  const chars = groups.map((group) => group[random(group.length)]);
+  while (chars.length < length) chars.push(all[random(all.length)]);
+  // Door elkaar husselen zodat de vaste tekens niet altijd vooraan staan.
+  for (let i = chars.length - 1; i > 0; i -= 1) {
+    const j = random(i + 1);
+    [chars[i], chars[j]] = [chars[j], chars[i]];
+  }
+  return chars.join('');
 }
 
 // supabase.functions.invoke geeft bij een 4xx alleen "non-2xx status code";
