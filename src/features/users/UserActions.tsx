@@ -4,7 +4,9 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { useProfiles } from '@/features/architects/queries';
 import type { ProfileRow, UserRole } from '@/types/database';
-import { Alert, Button, ConfirmDialog, Field, Modal, Select } from '@/components/ui';
+import { RefreshCw } from 'lucide-react';
+import { Alert, Button, ConfirmDialog, Field, Input, Modal, Select } from '@/components/ui';
+import { CreatedCredentials, generatePassword } from './AddUserDialog';
 
 function useRefreshUsers() {
   const queryClient = useQueryClient();
@@ -165,6 +167,100 @@ export function DeleteUserDialog({
       danger
       loading={remove.isPending}
     />
+  );
+}
+
+/** Koreman stelt een nieuw wachtwoord in en ziet het één keer. */
+export function SetPasswordDialog({
+  target,
+  onClose,
+}: {
+  target: ProfileRow | null;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const [password, setPassword] = useState(() => generatePassword());
+  const [done, setDone] = useState<{ email: string; password: string } | null>(null);
+  const [touchedId, setTouchedId] = useState<string | null>(null);
+
+  if (target && touchedId !== target.id) {
+    setTouchedId(target.id);
+    setPassword(generatePassword());
+    setDone(null);
+  }
+
+  const save = useMutation({
+    mutationFn: async () => {
+      if (!target) return;
+      const { data, error } = await supabase.functions.invoke('set-user-password', {
+        body: { user_id: target.id, password },
+      });
+      const message =
+        (data as { error?: string } | null)?.error ?? (await readFunctionError(error));
+      if (message) throw new Error(message);
+      setDone({ email: target.email, password });
+    },
+  });
+
+  const close = () => {
+    setDone(null);
+    save.reset();
+    onClose();
+  };
+
+  return (
+    <Modal
+      open={Boolean(target)}
+      onClose={close}
+      title={t('users.setPasswordTitle', { name: target?.full_name ?? '' })}
+      closeLabel={t('common.close')}
+      footer={
+        done ? (
+          <Button onClick={close}>{t('common.close')}</Button>
+        ) : (
+          <>
+            <Button variant="secondary" onClick={close} disabled={save.isPending}>
+              {t('common.cancel')}
+            </Button>
+            <Button
+              loading={save.isPending}
+              disabled={password.length < 10}
+              onClick={() => save.mutate()}
+            >
+              {t('users.setPassword')}
+            </Button>
+          </>
+        )
+      }
+    >
+      {done ? (
+        <CreatedCredentials {...done} onDismiss={close} />
+      ) : (
+        <div className="space-y-4">
+          {save.error ? <Alert tone="error">{(save.error as Error).message}</Alert> : null}
+          <p className="text-sm text-navy-500">{t('users.setPasswordHelp')}</p>
+          <Field label={t('auth.password')} htmlFor="set-password" required>
+            <div className="flex gap-2">
+              <Input
+                id="set-password"
+                value={password}
+                autoComplete="new-password"
+                onChange={(event) => setPassword(event.target.value)}
+                className="font-mono"
+              />
+              <Button
+                type="button"
+                variant="secondary"
+                icon={<RefreshCw className="h-4 w-4" />}
+                onClick={() => setPassword(generatePassword())}
+                aria-label={t('users.generatePassword')}
+                title={t('users.generatePassword')}
+              />
+            </div>
+          </Field>
+        </div>
+      )}
+    </Modal>
   );
 }
 

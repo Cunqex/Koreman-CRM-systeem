@@ -235,7 +235,7 @@ export type CreateMode = 'invite' | 'password';
 // Leesbaar maar sterk: geen verwarrende tekens als 0/O en 1/l/I. Bevat altijd
 // minstens één kleine letter, hoofdletter, cijfer en symbool, zodat het door
 // de wachtwoordeisen van Supabase komt.
-function generatePassword(length = 14) {
+export function generatePassword(length = 14) {
   const groups = ['abcdefghijkmnpqrstuvwxyz', 'ABCDEFGHJKLMNPQRSTUVWXYZ', '23456789', '!@#$%'];
   const all = groups.join('');
   const random = (max: number) => {

@@ -446,7 +446,10 @@
     "adminWarning": "Een Koreman-account ziet en beheert alles in het portaal.",
     "delete": "Verwijderen",
     "deleteTitle": "{{name}} verwijderen?",
-    "deleteHelp": "Het account wordt definitief verwijderd en kan niet meer inloggen. Dit kan alleen als er nog geen architecten, activiteiten, orders, contracten, stalen of subagenten aan hangen; anders blijft alles bewaard en kun je het account deactiveren."
+    "deleteHelp": "Het account wordt definitief verwijderd en kan niet meer inloggen. Dit kan alleen als er nog geen architecten, activiteiten, orders, contracten, stalen of subagenten aan hangen; anders blijft alles bewaard en kun je het account deactiveren.",
+    "setPassword": "Nieuw wachtwoord",
+    "setPasswordTitle": "Nieuw wachtwoord voor {{name}}",
+    "setPasswordHelp": "Het oude wachtwoord vervalt meteen. Een openstaande uitnodiging is daarna niet meer nodig: met dit wachtwoord kan direct worden ingelogd. Je ziet het hierna één keer."
   },
   "audit": {
     "title": "Audit log",

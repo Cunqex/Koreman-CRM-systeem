@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { UserPlus } from 'lucide-react';
 import { AddUserDialog, CreatedCredentials } from '@/features/users/AddUserDialog';
-import { DeleteUserDialog, EditRoleDialog } from '@/features/users/UserActions';
+import { DeleteUserDialog, EditRoleDialog, SetPasswordDialog } from '@/features/users/UserActions';
 import { supabase } from '@/lib/supabase';
 import { useSession } from '@/features/auth/SessionProvider';
 import { formatDate } from '@/lib/format';
@@ -37,6 +37,7 @@ export function UsersPage() {
   const [toggleTarget, setToggleTarget] = useState<ProfileRow | null>(null);
   const [editTarget, setEditTarget] = useState<ProfileRow | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ProfileRow | null>(null);
+  const [passwordTarget, setPasswordTarget] = useState<ProfileRow | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [created, setCreated] = useState<{
     email: string;
@@ -158,6 +159,11 @@ export function UsersPage() {
               </Button>
             )}
             {row.role === 'admin' ? null : (
+              <Button size="sm" variant="secondary" onClick={() => setPasswordTarget(row)}>
+                {t('users.setPassword')}
+              </Button>
+            )}
+            {row.role === 'admin' ? null : (
               <Button size="sm" variant="secondary" onClick={() => setDeleteTarget(row)}>
                 {t('users.delete')}
               </Button>
@@ -219,6 +225,7 @@ export function UsersPage() {
 
       <EditRoleDialog target={editTarget} onClose={() => setEditTarget(null)} />
       <DeleteUserDialog target={deleteTarget} onClose={() => setDeleteTarget(null)} />
+      <SetPasswordDialog target={passwordTarget} onClose={() => setPasswordTarget(null)} />
 
       <ConfirmDialog
         open={Boolean(toggleTarget)}

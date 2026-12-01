@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Pencil, Trash2 } from 'lucide-react';
-import { DeleteUserDialog, EditRoleDialog } from '@/features/users/UserActions';
+import { KeyRound, Pencil, Trash2 } from 'lucide-react';
+import { DeleteUserDialog, EditRoleDialog, SetPasswordDialog } from '@/features/users/UserActions';
 import { useTranslation } from 'react-i18next';
 import { SubagentsCard } from '@/features/users/SubagentsCard';
 import { AgentSamples } from '@/features/samples/SampleTabs';
@@ -48,6 +48,7 @@ export function AgentDetailPage() {
   const [tab, setTab] = useState('overview');
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [passwordOpen, setPasswordOpen] = useState(false);
   const navigate = useNavigate();
 
   const { data: profiles = [], isLoading } = useProfiles();
@@ -104,6 +105,13 @@ export function AgentDetailPage() {
               </Button>
               <Button
                 variant="secondary"
+                icon={<KeyRound className="h-4 w-4" />}
+                onClick={() => setPasswordOpen(true)}
+              >
+                {t('users.setPassword')}
+              </Button>
+              <Button
+                variant="secondary"
                 icon={<Trash2 className="h-4 w-4" />}
                 onClick={() => setDeleteOpen(true)}
               >
@@ -114,6 +122,10 @@ export function AgentDetailPage() {
         }
       />
       <EditRoleDialog target={editOpen ? agent : null} onClose={() => setEditOpen(false)} />
+      <SetPasswordDialog
+        target={passwordOpen ? agent : null}
+        onClose={() => setPasswordOpen(false)}
+      />
       <DeleteUserDialog
         target={deleteOpen ? agent : null}
         onClose={() => setDeleteOpen(false)}

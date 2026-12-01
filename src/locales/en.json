@@ -446,7 +446,10 @@
     "adminWarning": "A Koreman account sees and manages everything in the portal.",
     "delete": "Delete",
     "deleteTitle": "Delete {{name}}?",
-    "deleteHelp": "The account is permanently deleted and can no longer sign in. This only works when no architects, activities, orders, contracts, samples or subagents are linked; otherwise everything is kept and you can deactivate the account."
+    "deleteHelp": "The account is permanently deleted and can no longer sign in. This only works when no architects, activities, orders, contracts, samples or subagents are linked; otherwise everything is kept and you can deactivate the account.",
+    "setPassword": "New password",
+    "setPasswordTitle": "New password for {{name}}",
+    "setPasswordHelp": "The old password stops working immediately. A pending invitation is no longer needed: this password works right away. You'll see it once after saving."
   },
   "audit": {
     "title": "Audit log",
