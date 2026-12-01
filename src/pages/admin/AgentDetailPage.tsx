@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { SubagentsCard } from '@/features/users/SubagentsCard';
 import { AgentSamples } from '@/features/samples/SampleTabs';
 import { useArchitects, useProfiles } from '@/features/architects/queries';
 import { useContracts, useContractRegions } from '@/features/contracts/queries';
@@ -62,16 +63,11 @@ export function AgentDetailPage() {
     return (
       <Card>
         <CardBody>
-          <ErrorState
-            title={t('errors.notFoundTitle')}
-            description={t('errors.notFoundBody')}
-          />
+          <ErrorState title={t('errors.notFoundTitle')} description={t('errors.notFoundBody')} />
         </CardBody>
       </Card>
     );
   }
-
-  const subagents = profiles.filter((p) => p.parent_agent_id === agent.id);
 
   const tabs = [
     { key: 'overview', label: t('common.details') },
@@ -87,19 +83,14 @@ export function AgentDetailPage() {
 
   return (
     <>
-      <PageHeader
-        title={agent.full_name}
-        description={agent.company_name ?? agent.email}
-      />
+      <PageHeader title={agent.full_name} description={agent.company_name ?? agent.email} />
 
       <Card className="mb-4">
         <CardBody className="flex flex-wrap items-center gap-2">
           <Badge tone={agent.role === 'agent' ? 'blue' : 'purple'}>
             {t(`roles.${agent.role}`)}
           </Badge>
-          {agent.is_active ? null : (
-            <Badge tone="red">{t('users.deactivate')}</Badge>
-          )}
+          {agent.is_active ? null : <Badge tone="red">{t('users.deactivate')}</Badge>}
           {agent.parent_agent_id ? (
             <Link
               to={`/agenten/${agent.parent_agent_id}`}
@@ -108,13 +99,10 @@ export function AgentDetailPage() {
               {t('users.parentAgent')}
             </Link>
           ) : null}
-          {subagents.length > 0 ? (
-            <span className="text-sm text-navy-400">
-              {t('nav.subagents')}: {subagents.map((s) => s.full_name).join(', ')}
-            </span>
-          ) : null}
         </CardBody>
       </Card>
+
+      {agent.role === 'agent' && !agent.is_house_account ? <SubagentsCard agent={agent} /> : null}
 
       <div className="mb-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
@@ -145,9 +133,7 @@ export function AgentDetailPage() {
       <Tabs items={tabs} active={tab} onChange={setTab} className="mb-4" />
 
       <Card>
-        {tab === 'overview' ? (
-          <OverviewTab agentId={agent.id} />
-        ) : null}
+        {tab === 'overview' ? <OverviewTab agentId={agent.id} /> : null}
         {tab === 'architects' ? <AgentArchitects agentId={agent.id} /> : null}
         {tab === 'activities' ? <AgentActivities agentId={agent.id} /> : null}
         {tab === 'projects' ? <AgentProjects agentId={agent.id} /> : null}
@@ -192,19 +178,15 @@ function OverviewTab({ agentId }: { agentId: string }) {
   const { data: architects = [] } = useArchitects();
 
   const scoped = architects.filter((a) => a.agent_id === agentId);
-  const byStatus = (['lead', 'actief', 'klant', 'inactief'] as const).map(
-    (status) => ({
-      status,
-      count: scoped.filter((a) => a.status === status).length,
-    }),
-  );
+  const byStatus = (['lead', 'actief', 'klant', 'inactief'] as const).map((status) => ({
+    status,
+    count: scoped.filter((a) => a.status === status).length,
+  }));
 
   return (
     <CardBody className="grid gap-6 sm:grid-cols-2">
       <div>
-        <p className="mb-2 text-sm font-semibold text-navy-700">
-          {t('performance.pipeline')}
-        </p>
+        <p className="mb-2 text-sm font-semibold text-navy-700">{t('performance.pipeline')}</p>
         <ul className="space-y-1.5">
           {byStatus.map(({ status, count }) => (
             <li key={status} className="flex items-center justify-between gap-3">
@@ -215,9 +197,7 @@ function OverviewTab({ agentId }: { agentId: string }) {
         </ul>
       </div>
       <div>
-        <p className="mb-2 text-sm font-semibold text-navy-700">
-          {t('order.other')}
-        </p>
+        <p className="mb-2 text-sm font-semibold text-navy-700">{t('order.other')}</p>
         <ul className="space-y-1.5 text-sm">
           <li className="flex justify-between">
             <span className="text-navy-400">{t('order.approvalQueue')}</span>
@@ -248,10 +228,7 @@ function AgentArchitects({ agentId }: { agentId: string }) {
       header: t('architect.one'),
       sortValue: (row) => `${row.last_name} ${row.first_name}`,
       cell: (row) => (
-        <Link
-          to={`/architecten/${row.id}`}
-          className="font-medium text-navy-900 hover:underline"
-        >
+        <Link to={`/architecten/${row.id}`} className="font-medium text-navy-900 hover:underline">
           {row.first_name} {row.last_name}
         </Link>
       ),
@@ -278,9 +255,7 @@ function AgentArchitects({ agentId }: { agentId: string }) {
       key: 'region',
       header: t('architect.inRegion'),
       sortValue: (row) => (row.in_region ? 1 : 0),
-      cell: (row) => (
-        <RegionBadge inRegion={row.in_region} override={row.region_override} />
-      ),
+      cell: (row) => <RegionBadge inRegion={row.in_region} override={row.region_override} />,
     },
   ];
 
@@ -301,10 +276,7 @@ function AgentActivities({ agentId }: { agentId: string }) {
   const { data: activities = [], isLoading } = useRecentActivities();
   const { data: architects = [] } = useArchitects();
 
-  const architectById = useMemo(
-    () => new Map(architects.map((a) => [a.id, a])),
-    [architects],
-  );
+  const architectById = useMemo(() => new Map(architects.map((a) => [a.id, a])), [architects]);
   const rows = activities.filter((a) => a.agent_id === agentId);
 
   const columns: Column<(typeof rows)[number]>[] = [
@@ -321,10 +293,7 @@ function AgentActivities({ agentId }: { agentId: string }) {
       cell: (row) => {
         const architect = architectById.get(row.architect_id);
         return architect ? (
-          <Link
-            to={`/architecten/${architect.id}`}
-            className="hover:underline"
-          >
+          <Link to={`/architecten/${architect.id}`} className="hover:underline">
             {architect.first_name} {architect.last_name}
           </Link>
         ) : (
@@ -362,9 +331,7 @@ function AgentProjects({ agentId }: { agentId: string }) {
   const { t } = useTranslation();
   const { data: architects = [] } = useArchitects();
 
-  const architectIds = architects
-    .filter((a) => a.agent_id === agentId)
-    .map((a) => a.id);
+  const architectIds = architects.filter((a) => a.agent_id === agentId).map((a) => a.id);
 
   const { data: projects = [], isLoading } = useQuery({
     queryKey: ['projects', 'agent', agentId, architectIds.length],
@@ -380,10 +347,7 @@ function AgentProjects({ agentId }: { agentId: string }) {
     },
   });
 
-  const architectById = useMemo(
-    () => new Map(architects.map((a) => [a.id, a])),
-    [architects],
-  );
+  const architectById = useMemo(() => new Map(architects.map((a) => [a.id, a])), [architects]);
 
   const columns: Column<(typeof projects)[number]>[] = [
     {
@@ -566,10 +530,7 @@ function ContractSummary({ contractId }: { contractId: string }) {
   return (
     <CardBody className="grid gap-4 sm:grid-cols-2">
       <dl className="space-y-2 text-sm">
-        <Pair
-          label={t('contract.ownCommissionPct')}
-          value={percent(contract.own_commission_pct)}
-        />
+        <Pair label={t('contract.ownCommissionPct')} value={percent(contract.own_commission_pct)} />
         <Pair
           label={t('contract.transferredCommissionPct')}
           value={percent(contract.transferred_commission_pct)}
@@ -578,19 +539,14 @@ function ContractSummary({ contractId }: { contractId: string }) {
           label={t('contract.priceTolerancePct')}
           value={percent(contract.price_tolerance_pct)}
         />
-        <Pair
-          label={t('contract.inactivityDays')}
-          value={String(contract.inactivity_days)}
-        />
+        <Pair label={t('contract.inactivityDays')} value={String(contract.inactivity_days)} />
         <Pair
           label={t('contract.clawbackEnabled')}
           value={contract.clawback_enabled ? t('common.yes') : t('common.no')}
         />
       </dl>
       <div>
-        <p className="mb-2 text-sm font-semibold text-navy-700">
-          {t('contract.regions')}
-        </p>
+        <p className="mb-2 text-sm font-semibold text-navy-700">{t('contract.regions')}</p>
         <div className="flex flex-wrap gap-1.5">
           {regions.length === 0 ? (
             <span className="text-sm text-navy-400">{t('common.none')}</span>
@@ -617,9 +573,7 @@ function AgentClaims({ agentId }: { agentId: string }) {
   const lang = (i18n.resolvedLanguage ?? 'nl') as AppLanguage;
   const { data: architects = [] } = useArchitects();
 
-  const architectIds = architects
-    .filter((a) => a.agent_id === agentId)
-    .map((a) => a.id);
+  const architectIds = architects.filter((a) => a.agent_id === agentId).map((a) => a.id);
 
   const { data: claims = [], isLoading } = useQuery({
     queryKey: ['claims', 'agent', agentId, architectIds.length],
@@ -633,10 +587,7 @@ function AgentClaims({ agentId }: { agentId: string }) {
     },
   });
 
-  const architectById = useMemo(
-    () => new Map(architects.map((a) => [a.id, a])),
-    [architects],
-  );
+  const architectById = useMemo(() => new Map(architects.map((a) => [a.id, a])), [architects]);
 
   const rows = claims.filter(
     (claim) =>
@@ -653,9 +604,7 @@ function AgentClaims({ agentId }: { agentId: string }) {
       ) : (
         <ul className="space-y-2">
           {rows.map((claim) => {
-            const architect = claim.architect_id
-              ? architectById.get(claim.architect_id)
-              : null;
+            const architect = claim.architect_id ? architectById.get(claim.architect_id) : null;
             return (
               <li key={claim.id} className="rounded-lg border border-line p-3">
                 <div className="flex flex-wrap items-center gap-2">

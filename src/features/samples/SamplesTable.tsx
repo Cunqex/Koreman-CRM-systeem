@@ -1,33 +1,27 @@
-import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import { useTranslation } from "react-i18next";
-import { ImageOff } from "lucide-react";
-import { useArchitects, useProfiles } from "@/features/architects/queries";
-import { formatDate, type AppLanguage } from "@/lib/format";
-import type { SampleRow } from "@/types/database";
-import {
-  Badge,
-  DataTable,
-  Modal,
-  type BadgeTone,
-  type Column,
-} from "@/components/ui";
-import { photoUrl, sampleState } from "./queries";
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { ImageOff } from 'lucide-react';
+import { useArchitects, useProfiles } from '@/features/architects/queries';
+import { formatDate, type AppLanguage } from '@/lib/format';
+import type { SampleRow } from '@/types/database';
+import { Badge, DataTable, Modal, type BadgeTone, type Column } from '@/components/ui';
+import { photoUrl, sampleState } from './queries';
 
 export function SampleStatusBadge({ sample }: { sample: SampleRow }) {
   const { t } = useTranslation();
   const { overdue } = sampleState(sample);
-  if (overdue) return <Badge tone="red">{t("samples.overdue")}</Badge>;
+  if (overdue) return <Badge tone="red">{t('samples.overdue')}</Badge>;
   const status = sample.status.toLowerCase();
-  const tone: BadgeTone = status.startsWith("uitgeleend")
-    ? "blue"
-    : status.startsWith("op voorraad")
-      ? "green"
-      : status.startsWith("retour")
-        ? "grey"
-        : status.startsWith("kwijt")
-          ? "amber"
-          : "grey";
+  const tone: BadgeTone = status.startsWith('uitgeleend')
+    ? 'blue'
+    : status.startsWith('op voorraad')
+      ? 'green'
+      : status.startsWith('retour')
+        ? 'grey'
+        : status.startsWith('kwijt')
+          ? 'amber'
+          : 'grey';
   return <Badge tone={tone}>{sample.status}</Badge>;
 }
 
@@ -59,32 +53,25 @@ export function useHolderLabel() {
     const profileById = new Map(profiles.map((p) => [p.id, p]));
     const architectById = new Map(architects.map((a) => [a.id, a]));
     return (sample: SampleRow) => {
-      const architect = sample.architect_id
-        ? architectById.get(sample.architect_id)
-        : undefined;
-      const agent = sample.agent_id
-        ? profileById.get(sample.agent_id)
-        : undefined;
+      const architect = sample.architect_id ? architectById.get(sample.architect_id) : undefined;
+      const agent = sample.agent_id ? profileById.get(sample.agent_id) : undefined;
       const agentName = agent
         ? agent.is_house_account
-          ? t("users.houseAccountOption")
+          ? t('users.houseAccountOption')
           : agent.full_name
         : null;
       if (architect) {
         return {
-          text:
-            architect.company_name ||
-            `${architect.first_name} ${architect.last_name}`,
+          text: architect.company_name || `${architect.first_name} ${architect.last_name}`,
           sub: agentName,
           to: `/architecten/${architect.id}`,
           matched: true,
         };
       }
-      if (agent)
-        return { text: agentName ?? "", sub: null, to: null, matched: true };
+      if (agent) return { text: agentName ?? '', sub: null, to: null, matched: true };
       return {
-        text: sample.holder_name ?? "—",
-        sub: t("samples.unmatched"),
+        text: sample.holder_name ?? '—',
+        sub: t('samples.unmatched'),
         to: null,
         matched: false,
       };
@@ -106,48 +93,45 @@ export function SamplesTable({
   showHolder?: boolean;
 }) {
   const { t, i18n } = useTranslation();
-  const lang = (i18n.resolvedLanguage ?? "nl") as AppLanguage;
+  const lang = (i18n.resolvedLanguage ?? 'nl') as AppLanguage;
   const holderLabel = useHolderLabel();
   const [open, setOpen] = useState<SampleRow | null>(null);
 
   const columns: Column<SampleRow>[] = [
     {
-      key: "photo",
-      header: "",
+      key: 'photo',
+      header: '',
       sortable: false,
-      className: "w-16",
+      className: 'w-16',
       cell: (row) => (
-        <Thumb
-          path={row.photo_front ?? row.photo_back}
-          alt={row.design ?? row.sample_no}
-        />
+        <Thumb path={row.photo_front ?? row.photo_back} alt={row.design ?? row.sample_no} />
       ),
     },
     {
-      key: "sample",
-      header: t("samples.sample"),
+      key: 'sample',
+      header: t('samples.sample'),
       sortValue: (row) => row.sample_no,
       cell: (row) => (
         <div>
-          <p className="font-medium text-navy-900">{row.design ?? "—"}</p>
+          <p className="font-medium text-navy-900">{row.design ?? '—'}</p>
           <p className="text-xs text-navy-400">
             {row.sample_no}
-            {row.color ? ` · ${row.color}` : ""}
+            {row.color ? ` · ${row.color}` : ''}
           </p>
         </div>
       ),
     },
     {
-      key: "collection",
-      header: t("samples.collection"),
-      sortValue: (row) => row.collection ?? "",
-      cell: (row) => row.collection ?? "—",
+      key: 'collection',
+      header: t('samples.collection'),
+      sortValue: (row) => row.collection ?? '',
+      cell: (row) => row.collection ?? '—',
     },
     ...(showHolder
       ? [
           {
-            key: "holder",
-            header: t("samples.holder"),
+            key: 'holder',
+            header: t('samples.holder'),
             sortValue: (row: SampleRow) => holderLabel(row).text,
             cell: (row: SampleRow) => {
               const holder = holderLabel(row);
@@ -162,16 +146,12 @@ export function SamplesTable({
                       {holder.text}
                     </Link>
                   ) : (
-                    <span className="font-medium text-navy-900">
-                      {holder.text}
-                    </span>
+                    <span className="font-medium text-navy-900">{holder.text}</span>
                   )}
                   {holder.sub ? (
                     <p
                       className={
-                        holder.matched
-                          ? "text-xs text-navy-400"
-                          : "text-xs text-status-amberfg"
+                        holder.matched ? 'text-xs text-navy-400' : 'text-xs text-status-amberfg'
                       }
                     >
                       {holder.sub}
@@ -184,15 +164,15 @@ export function SamplesTable({
         ]
       : []),
     {
-      key: "status",
-      header: t("samples.status"),
+      key: 'status',
+      header: t('samples.status'),
       sortValue: (row) => row.status,
       cell: (row) => <SampleStatusBadge sample={row} />,
     },
     {
-      key: "lent",
-      header: t("samples.lentAt"),
-      sortValue: (row) => row.lent_at ?? "",
+      key: 'lent',
+      header: t('samples.lentAt'),
+      sortValue: (row) => row.lent_at ?? '',
       cell: (row) => {
         const { daysOut } = sampleState(row);
         if (!row.lent_at) return <span className="text-navy-300">—</span>;
@@ -200,19 +180,17 @@ export function SamplesTable({
           <div>
             <p>{formatDate(row.lent_at, lang)}</p>
             {daysOut !== null ? (
-              <p className="text-xs text-navy-400">
-                {t("samples.daysOut", { count: daysOut })}
-              </p>
+              <p className="text-xs text-navy-400">{t('samples.daysOut', { count: daysOut })}</p>
             ) : null}
           </div>
         );
       },
     },
     {
-      key: "price",
-      header: t("samples.price"),
-      sortValue: (row) => row.price ?? "",
-      cell: (row) => row.price ?? "—",
+      key: 'price',
+      header: t('samples.price'),
+      sortValue: (row) => row.price ?? '',
+      cell: (row) => row.price ?? '—',
     },
   ];
 
@@ -226,52 +204,40 @@ export function SamplesTable({
         error={error}
         search={search}
         onRowClick={setOpen}
-        initialSort={{ key: "sample", dir: "asc" }}
-        emptyTitle={t("samples.title")}
-        emptyDescription={t("samples.empty")}
+        initialSort={{ key: 'sample', dir: 'asc' }}
+        emptyTitle={t('samples.title')}
+        emptyDescription={t('samples.empty')}
       />
       <SampleDialog sample={open} onClose={() => setOpen(null)} />
     </>
   );
 }
 
-function SampleDialog({
-  sample,
-  onClose,
-}: {
-  sample: SampleRow | null;
-  onClose: () => void;
-}) {
+function SampleDialog({ sample, onClose }: { sample: SampleRow | null; onClose: () => void }) {
   const { t, i18n } = useTranslation();
-  const lang = (i18n.resolvedLanguage ?? "nl") as AppLanguage;
+  const lang = (i18n.resolvedLanguage ?? 'nl') as AppLanguage;
   const holderLabel = useHolderLabel();
   if (!sample) return null;
   const holder = holderLabel(sample);
   const { daysOut } = sampleState(sample);
 
   const details: [string, string | null | undefined][] = [
-    [t("samples.sampleNo"), sample.sample_no],
-    [t("samples.collection"), sample.collection],
-    [t("samples.color"), sample.color],
-    [t("samples.size"), sample.size_cm],
-    [t("samples.price"), sample.price],
-    [t("samples.material"), sample.material],
-    [t("samples.quality"), sample.quality],
-    [t("samples.quantity"), String(sample.quantity)],
+    [t('samples.sampleNo'), sample.sample_no],
+    [t('samples.collection'), sample.collection],
+    [t('samples.color'), sample.color],
+    [t('samples.size'), sample.size_cm],
+    [t('samples.price'), sample.price],
+    [t('samples.material'), sample.material],
+    [t('samples.quality'), sample.quality],
+    [t('samples.quantity'), String(sample.quantity)],
+    [t('samples.holder'), holder.sub ? `${holder.text} (${holder.sub})` : holder.text],
+    [t('samples.lentAt'), sample.lent_at ? formatDate(sample.lent_at, lang) : null],
+    [t('samples.daysOutLabel'), daysOut !== null ? String(daysOut) : null],
     [
-      t("samples.holder"),
-      holder.sub ? `${holder.text} (${holder.sub})` : holder.text,
-    ],
-    [
-      t("samples.lentAt"),
-      sample.lent_at ? formatDate(sample.lent_at, lang) : null,
-    ],
-    [t("samples.daysOutLabel"), daysOut !== null ? String(daysOut) : null],
-    [
-      t("samples.returnExpected"),
+      t('samples.returnExpected'),
       sample.return_expected ? formatDate(sample.return_expected, lang) : null,
     ],
-    [t("samples.notes"), sample.notes],
+    [t('samples.notes'), sample.notes],
   ];
 
   return (
@@ -279,7 +245,7 @@ function SampleDialog({
       open
       onClose={onClose}
       title={sample.design ?? sample.sample_no}
-      closeLabel={t("common.close")}
+      closeLabel={t('common.close')}
       size="lg"
     >
       <div className="space-y-4">
@@ -287,10 +253,9 @@ function SampleDialog({
           <SampleStatusBadge sample={sample} />
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
-          {(["photo_front", "photo_back"] as const).map((key) => {
+          {(['photo_front', 'photo_back'] as const).map((key) => {
             const url = photoUrl(sample[key]);
-            const label =
-              key === "photo_front" ? t("samples.front") : t("samples.back");
+            const label = key === 'photo_front' ? t('samples.front') : t('samples.back');
             return (
               <figure key={key}>
                 {url ? (
@@ -306,9 +271,7 @@ function SampleDialog({
                     <ImageOff className="h-6 w-6" />
                   </div>
                 )}
-                <figcaption className="mt-1 text-xs text-navy-400">
-                  {label}
-                </figcaption>
+                <figcaption className="mt-1 text-xs text-navy-400">{label}</figcaption>
               </figure>
             );
           })}

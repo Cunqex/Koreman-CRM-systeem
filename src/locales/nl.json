@@ -510,5 +510,20 @@
     "chooseTarget": "Kies agent of architect…",
     "linkTo": "Koppel {{name}} aan",
     "link": "Koppelen"
+  },
+  "subagents": {
+    "help": "Mensen die onder {{name}} werken, elk met een eigen samenwerking. Zij zien alleen hun eigen architecten; {{name}} ziet alles van hen.",
+    "add": "Subagent toevoegen",
+    "linkExisting": "Bestaande koppelen",
+    "none": "Nog geen subagenten.",
+    "unlink": "Ontkoppelen",
+    "linkTitle": "Subagent koppelen aan {{name}}",
+    "link": "Koppelen",
+    "choose": "Agent of subagent",
+    "noCandidates": "Er zijn geen andere agenten om te koppelen. Een agent die zelf subagenten heeft, kan geen subagent worden.",
+    "moveWarning": "{{name}} valt nu onder {{from}} en wordt verplaatst.",
+    "linkHelp": "De gekozen persoon wordt subagent. Leg de doorgeefpercentages vast in zijn of haar contract.",
+    "unlinkTitle": "{{name}} ontkoppelen?",
+    "unlinkHelp": "Wordt weer een zelfstandige agent en valt niet meer onder {{name}}. Architecten, activiteiten en orders blijven bij deze persoon."
   }
 }

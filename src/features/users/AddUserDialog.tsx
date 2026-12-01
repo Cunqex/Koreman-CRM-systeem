@@ -14,10 +14,13 @@ export function AddUserDialog({
   onClose,
   onInvited,
   defaultRole = 'agent',
+  defaultParent = '',
 }: {
   open: boolean;
   agents: ProfileRow[];
   defaultRole?: UserRole;
+  /** Vooraf gekozen hoofdagent (bij een nieuwe subagent). */
+  defaultParent?: string;
   onClose: () => void;
   onInvited: (result: { mode: CreateMode; email: string; password?: string }) => void;
 }) {
@@ -28,7 +31,7 @@ export function AddUserDialog({
   const [email, setEmail] = useState('');
   const [fullName, setFullName] = useState('');
   const [role, setRole] = useState<UserRole>(defaultRole);
-  const [parent, setParent] = useState('');
+  const [parent, setParent] = useState(defaultParent);
   const [company, setCompany] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -37,28 +40,24 @@ export function AddUserDialog({
     setBusy(true);
     setError(null);
 
-    const { data, error: invokeError } = await supabase.functions.invoke(
-      'invite-user',
-      {
-        body: {
-          email,
-          full_name: fullName,
-          role,
-          company_name: company || null,
-          phone: phone || null,
-          parent_agent_id: role === 'subagent' ? parent : null,
-          mode,
-          password: mode === 'password' ? password : undefined,
-          redirect_to: `${window.location.origin}${window.location.pathname}#/wachtwoord-herstellen`,
-        },
+    const { data, error: invokeError } = await supabase.functions.invoke('invite-user', {
+      body: {
+        email,
+        full_name: fullName,
+        role,
+        company_name: company || null,
+        phone: phone || null,
+        parent_agent_id: role === 'subagent' ? parent : null,
+        mode,
+        password: mode === 'password' ? password : undefined,
+        redirect_to: `${window.location.origin}${window.location.pathname}#/wachtwoord-herstellen`,
       },
-    );
+    });
 
     setBusy(false);
 
     const failure =
-      (data as { error?: string } | null)?.error ??
-      (await readFunctionError(invokeError));
+      (data as { error?: string } | null)?.error ?? (await readFunctionError(invokeError));
     if (failure) {
       setError(failure);
       return;
@@ -73,7 +72,7 @@ export function AddUserDialog({
     setFullName('');
     setCompany('');
     setPhone('');
-    setParent('');
+    setParent(defaultParent);
     setRole(defaultRole);
     setPassword(generatePassword());
     onInvited(result);
@@ -108,7 +107,11 @@ export function AddUserDialog({
         <div className="grid grid-cols-2 gap-2 rounded-xl bg-canvas p-1" role="radiogroup">
           {(
             [
-              { value: 'password', icon: <KeyRound className="h-4 w-4" />, label: t('users.modePassword') },
+              {
+                value: 'password',
+                icon: <KeyRound className="h-4 w-4" />,
+                label: t('users.modePassword'),
+              },
               { value: 'invite', icon: <Mail className="h-4 w-4" />, label: t('users.modeInvite') },
             ] as const
           ).map((option) => (
@@ -232,12 +235,7 @@ export type CreateMode = 'invite' | 'password';
 // minstens één kleine letter, hoofdletter, cijfer en symbool, zodat het door
 // de wachtwoordeisen van Supabase komt.
 function generatePassword(length = 14) {
-  const groups = [
-    'abcdefghijkmnpqrstuvwxyz',
-    'ABCDEFGHJKLMNPQRSTUVWXYZ',
-    '23456789',
-    '!@#$%',
-  ];
+  const groups = ['abcdefghijkmnpqrstuvwxyz', 'ABCDEFGHJKLMNPQRSTUVWXYZ', '23456789', '!@#$%'];
   const all = groups.join('');
   const random = (max: number) => {
     const value = new Uint32Array(1);
@@ -303,7 +301,12 @@ export function CreatedCredentials({
         <dd className="break-all font-mono">{password}</dd>
       </dl>
       <div className="flex gap-2">
-        <Button size="sm" variant="secondary" icon={<Copy className="h-4 w-4" />} onClick={() => void copy()}>
+        <Button
+          size="sm"
+          variant="secondary"
+          icon={<Copy className="h-4 w-4" />}
+          onClick={() => void copy()}
+        >
           {copied ? t('users.copied') : t('users.copyCredentials')}
         </Button>
         <Button size="sm" variant="secondary" onClick={onDismiss}>

@@ -510,5 +510,20 @@
     "chooseTarget": "Choose agent or architect…",
     "linkTo": "Link {{name}} to",
     "link": "Link"
+  },
+  "subagents": {
+    "help": "People working under {{name}}, each with their own arrangement. They only see their own architects; {{name}} sees everything of theirs.",
+    "add": "Add subagent",
+    "linkExisting": "Link existing",
+    "none": "No subagents yet.",
+    "unlink": "Unlink",
+    "linkTitle": "Link subagent to {{name}}",
+    "link": "Link",
+    "choose": "Agent or subagent",
+    "noCandidates": "There are no other agents to link. An agent who has subagents of their own cannot become a subagent.",
+    "moveWarning": "{{name}} currently falls under {{from}} and will be moved.",
+    "linkHelp": "The selected person becomes a subagent. Record the pass-through percentages in their contract.",
+    "unlinkTitle": "Unlink {{name}}?",
+    "unlinkHelp": "Becomes an independent agent again and no longer falls under {{name}}. Architects, activities and orders stay with this person."
   }
 }
