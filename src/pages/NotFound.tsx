@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useDocumentTitle } from '@/lib/useDocumentTitle';
 import { Card, CardBody, EmptyState } from '@/components/ui';
 
 export function NotFound() {
   const { t } = useTranslation();
+  useDocumentTitle(t('errors.notFoundTitle'));
   return (
     <Card>
       <CardBody>

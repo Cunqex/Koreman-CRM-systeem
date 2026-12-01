@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { setLanguage, type Language } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
+import { useDocumentTitle } from '@/lib/useDocumentTitle';
 
 /** Gecentreerde kaart op het donkere navy, gebruikt door alle auth-schermen. */
 export function AuthLayout({
@@ -17,6 +18,7 @@ export function AuthLayout({
 }) {
   const { t, i18n } = useTranslation();
   const current = (i18n.resolvedLanguage ?? 'nl') as Language;
+  useDocumentTitle(title);
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-navy-950 px-4 py-10">

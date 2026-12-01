@@ -2,10 +2,13 @@ import type { ReactNode } from 'react';
 import { Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/cn';
+import { useDocumentTitle } from '@/lib/useDocumentTitle';
 
 type PageHeaderProps = {
   title: ReactNode;
   description?: ReactNode;
+  /** Tabbladnaam; standaard de titel als die tekst is. */
+  documentTitle?: string;
   /** Local filter box shown at the right of the title row. */
   search?: { value: string; onChange: (value: string) => void; placeholder?: string };
   action?: ReactNode;
@@ -15,6 +18,7 @@ type PageHeaderProps = {
 
 export function PageHeader({
   title,
+  documentTitle,
   description,
   search,
   action,
@@ -22,6 +26,7 @@ export function PageHeader({
   className,
 }: PageHeaderProps) {
   const { t } = useTranslation();
+  useDocumentTitle(documentTitle ?? (typeof title === 'string' ? title : undefined));
   return (
     <header className={cn('mb-6', className)}>
       <div className="flex flex-wrap items-start justify-between gap-4">
