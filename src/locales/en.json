@@ -512,7 +512,7 @@
     "kpiTotal": "Total samples",
     "unmatched": "To be linked",
     "empty": "No samples here yet.",
-    "excelLeading": "The sample list in Excel (OneDrive) is leading and is read automatically every morning. Make changes in Excel.",
+    "excelLeading": "The sample list in Excel (OneDrive) is leading and is read automatically on the 1st of every month. Make changes in Excel.",
     "syncedAt": "Last read from Excel: {{at}}",
     "linkTitle": "Link names from Excel",
     "linkHelp": "These names from 'In bezit van' don't belong to anyone in the portal yet. Link them once; future syncs reuse the link.",

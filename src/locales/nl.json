@@ -512,7 +512,7 @@
     "kpiTotal": "Totaal stalen",
     "unmatched": "Nog te koppelen",
     "empty": "Er liggen hier nog geen stalen.",
-    "excelLeading": "De stalenlijst in Excel (OneDrive) is leidend en wordt elke ochtend automatisch ingelezen. Wijzigingen doe je in Excel.",
+    "excelLeading": "De stalenlijst in Excel (OneDrive) is leidend en wordt op de 1e van elke maand automatisch ingelezen. Wijzigingen doe je in Excel.",
     "syncedAt": "Laatst ingelezen uit Excel: {{at}}",
     "linkTitle": "Namen uit Excel koppelen",
     "linkHelp": "Deze namen uit 'In bezit van' horen nog bij niemand in het portaal. Koppel ze één keer; volgende syncs gebruiken dezelfde koppeling.",
