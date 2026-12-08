@@ -313,7 +313,14 @@
     "contractYear": "Contractjaar",
     "subagentPctHint": "Voor een subagent gelden de commissiepercentages van het contract van de hoofdagent. Hier legt Koreman alleen vast welk deel wordt doorgegeven.",
     "revokeRegion": "Regioclaim intrekken",
-    "restoreRegion": "Regioclaim herstellen"
+    "restoreRegion": "Regioclaim herstellen",
+    "editContract": "Contract bewerken",
+    "noneYet": "Nog geen contract",
+    "noneYetAgent": "Leg de afspraken met {{name}} vast: commissiepercentages, regio, jaartargets, looptijd en het getekende contract.",
+    "noneYetSubagent": "Leg vast wat {{parent}} aan {{name}} doorgeeft (doorgeefpercentages), plus regio, targets en overige afspraken.",
+    "create": "Contract aanmaken",
+    "agreements": "Afspraken",
+    "agreementsHint": "Alles wat buiten de vaste velden valt, bijvoorbeeld stalenregeling, exclusiviteit of bijzonderheden."
   },
   "targetScope": {
     "own": "Zelf getekend",

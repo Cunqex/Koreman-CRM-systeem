@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { KeyRound, Pencil, Trash2 } from 'lucide-react';
+import { FileSignature, KeyRound, Pencil, Plus, Trash2 } from 'lucide-react';
 import { DeleteUserDialog, EditRoleDialog, SetPasswordDialog } from '@/features/users/UserActions';
 import { useTranslation } from 'react-i18next';
 import { SubagentsCard } from '@/features/users/SubagentsCard';
@@ -34,6 +34,7 @@ import {
   CardBody,
   CardHeader,
   DataTable,
+  EmptyState,
   ErrorState,
   KpiCard,
   PageHeader,
@@ -143,7 +144,8 @@ export function AgentDetailPage() {
               to={`/agenten/${agent.parent_agent_id}`}
               className="text-sm text-accent-blue hover:underline"
             >
-              {t('users.parentAgent')}
+              {t('users.parentAgent')}:{' '}
+              {profiles.find((p) => p.id === agent.parent_agent_id)?.full_name ?? '—'}
             </Link>
           ) : null}
         </CardBody>
@@ -196,12 +198,13 @@ export function AgentDetailPage() {
                   contract.end_date ? formatDate(contract.end_date, lang) : '…'
                 }`}
                 action={
-                  <Link
-                    to={`/contracten/${contract.id}`}
-                    className="text-sm font-medium text-accent-blue hover:underline"
+                  <Button
+                    variant="secondary"
+                    icon={<Pencil className="h-4 w-4" />}
+                    onClick={() => navigate(`/contracten/${contract.id}`)}
                   >
-                    {t('common.edit')}
-                  </Link>
+                    {t('contract.editContract')}
+                  </Button>
                 }
               />
               <ContractSummary contractId={contract.id} />
@@ -209,7 +212,27 @@ export function AgentDetailPage() {
             </>
           ) : (
             <CardBody>
-              <ErrorState title={t('contract.one')} description={t('common.none')} />
+              <EmptyState
+                icon={<FileSignature className="h-6 w-6" />}
+                title={t('contract.noneYet')}
+                description={
+                  agent.role === 'subagent'
+                    ? t('contract.noneYetSubagent', {
+                        name: agent.full_name,
+                        parent:
+                          profiles.find((p) => p.id === agent.parent_agent_id)?.full_name ?? '',
+                      })
+                    : t('contract.noneYetAgent', { name: agent.full_name })
+                }
+                action={
+                  <Button
+                    icon={<Plus className="h-4 w-4" />}
+                    onClick={() => navigate(`/contracten/nieuw?agent=${agent.id}`)}
+                  >
+                    {t('contract.create')}
+                  </Button>
+                }
+              />
             </CardBody>
           )
         ) : null}
@@ -586,6 +609,15 @@ function ContractSummary({ contractId }: { contractId: string }) {
           label={t('contract.priceTolerancePct')}
           value={percent(contract.price_tolerance_pct)}
         />
+        {contract.subagent_own_pct != null ? (
+          <Pair label={t('contract.subagentOwnPct')} value={percent(contract.subagent_own_pct)} />
+        ) : null}
+        {contract.subagent_transferred_pct != null ? (
+          <Pair
+            label={t('contract.subagentTransferredPct')}
+            value={percent(contract.subagent_transferred_pct)}
+          />
+        ) : null}
         <Pair label={t('contract.inactivityDays')} value={String(contract.inactivity_days)} />
         <Pair
           label={t('contract.clawbackEnabled')}
@@ -610,6 +642,14 @@ function ContractSummary({ contractId }: { contractId: string }) {
             {t('contract.revokeRegion')}
           </Badge>
         )}
+        {contract.notes ? (
+          <>
+            <p className="mb-1 mt-4 text-sm font-semibold text-navy-700">
+              {t('contract.agreements')}
+            </p>
+            <p className="whitespace-pre-wrap text-sm text-navy-700">{contract.notes}</p>
+          </>
+        ) : null}
       </div>
     </CardBody>
   );

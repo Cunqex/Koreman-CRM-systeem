@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Download, Plus, Trash2, Upload } from 'lucide-react';
@@ -15,11 +15,7 @@ import {
 } from '@/features/contracts/queries';
 import { formatDateTime } from '@/lib/format';
 import type { AppLanguage } from '@/lib/format';
-import type {
-  PostcodeExceptionKind,
-  Province,
-  TargetScope,
-} from '@/types/database';
+import type { PostcodeExceptionKind, Province, TargetScope } from '@/types/database';
 import {
   Alert,
   Button,
@@ -70,6 +66,7 @@ export function ContractEditorPage() {
   const { contractId } = useParams<{ contractId: string }>();
   const isNew = !contractId || contractId === 'nieuw';
   const realId = isNew ? undefined : contractId;
+  const [searchParams] = useSearchParams();
 
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'nl') as AppLanguage;
@@ -90,7 +87,8 @@ export function ContractEditorPage() {
   const [regionDialog, setRegionDialog] = useState(false);
 
   const [values, setValues] = useState({
-    agent_id: '',
+    // Vanaf een agentpagina: ?agent=<id> vult de agent alvast in.
+    agent_id: isNew ? (searchParams.get('agent') ?? '') : '',
     start_date: new Date().toISOString().slice(0, 10),
     end_date: '',
     own_commission_pct: '12.5',
@@ -176,9 +174,8 @@ export function ContractEditorPage() {
         own_commission_pct: Number(values.own_commission_pct),
         transferred_commission_pct: Number(values.transferred_commission_pct),
         // Doorgeefpercentages horen alleen op een subagent-contract.
-        subagent_own_pct: isSubagentContract && values.subagent_own_pct
-          ? Number(values.subagent_own_pct)
-          : null,
+        subagent_own_pct:
+          isSubagentContract && values.subagent_own_pct ? Number(values.subagent_own_pct) : null,
         subagent_transferred_pct:
           isSubagentContract && values.subagent_transferred_pct
             ? Number(values.subagent_transferred_pct)
@@ -192,10 +189,7 @@ export function ContractEditorPage() {
       let id = realId;
 
       if (id) {
-        const { error } = await supabase
-          .from('contracts')
-          .update(payload)
-          .eq('id', id);
+        const { error } = await supabase.from('contracts').update(payload).eq('id', id);
         if (error) throw error;
       } else {
         const { data, error } = await supabase
@@ -258,10 +252,7 @@ export function ContractEditorPage() {
       }
 
       if (removedTargets.length > 0) {
-        const { error } = await supabase
-          .from('contract_targets')
-          .delete()
-          .in('id', removedTargets);
+        const { error } = await supabase.from('contract_targets').delete().in('id', removedTargets);
         if (error) throw error;
       }
       for (const draft of targetDrafts) {
@@ -278,9 +269,7 @@ export function ContractEditorPage() {
             .eq('id', draft.id);
           if (error) throw error;
         } else {
-          const { error } = await supabase
-            .from('contract_targets')
-            .insert(payloadTarget);
+          const { error } = await supabase.from('contract_targets').insert(payloadTarget);
           if (error) throw error;
         }
       }
@@ -378,9 +367,7 @@ export function ContractEditorPage() {
     <>
       <PageHeader
         title={
-          isNew
-            ? t('contract.one')
-            : `${t('contract.one')} · ${selectedAgent?.full_name ?? ''}`
+          isNew ? t('contract.one') : `${t('contract.one')} · ${selectedAgent?.full_name ?? ''}`
         }
       />
 
@@ -391,9 +378,7 @@ export function ContractEditorPage() {
           save.mutate();
         }}
       >
-        {save.error ? (
-          <Alert tone="error">{(save.error as Error).message}</Alert>
-        ) : null}
+        {save.error ? <Alert tone="error">{(save.error as Error).message}</Alert> : null}
 
         <Card>
           <CardHeader title={t('contract.one')} />
@@ -443,17 +428,11 @@ export function ContractEditorPage() {
                 min="0"
                 max="100"
                 value={values.own_commission_pct}
-                onChange={(e) =>
-                  setValues({ ...values, own_commission_pct: e.target.value })
-                }
+                onChange={(e) => setValues({ ...values, own_commission_pct: e.target.value })}
               />
             </Field>
 
-            <Field
-              label={t('contract.transferredCommissionPct')}
-              htmlFor="transferred"
-              required
-            >
+            <Field label={t('contract.transferredCommissionPct')} htmlFor="transferred" required>
               <Input
                 id="transferred"
                 type="number"
@@ -481,15 +460,10 @@ export function ContractEditorPage() {
                     min="0"
                     max="100"
                     value={values.subagent_own_pct}
-                    onChange={(e) =>
-                      setValues({ ...values, subagent_own_pct: e.target.value })
-                    }
+                    onChange={(e) => setValues({ ...values, subagent_own_pct: e.target.value })}
                   />
                 </Field>
-                <Field
-                  label={t('contract.subagentTransferredPct')}
-                  htmlFor="sub-transferred"
-                >
+                <Field label={t('contract.subagentTransferredPct')} htmlFor="sub-transferred">
                   <Input
                     id="sub-transferred"
                     type="number"
@@ -514,9 +488,7 @@ export function ContractEditorPage() {
                 type="number"
                 min="1"
                 value={values.inactivity_days}
-                onChange={(e) =>
-                  setValues({ ...values, inactivity_days: e.target.value })
-                }
+                onChange={(e) => setValues({ ...values, inactivity_days: e.target.value })}
               />
             </Field>
 
@@ -532,9 +504,7 @@ export function ContractEditorPage() {
                 min="0"
                 max="100"
                 value={values.price_tolerance_pct}
-                onChange={(e) =>
-                  setValues({ ...values, price_tolerance_pct: e.target.value })
-                }
+                onChange={(e) => setValues({ ...values, price_tolerance_pct: e.target.value })}
               />
             </Field>
 
@@ -542,15 +512,19 @@ export function ContractEditorPage() {
               <Checkbox
                 label={t('contract.clawbackEnabled')}
                 checked={values.clawback_enabled}
-                onChange={(e) =>
-                  setValues({ ...values, clawback_enabled: e.target.checked })
-                }
+                onChange={(e) => setValues({ ...values, clawback_enabled: e.target.checked })}
               />
             </div>
 
-            <Field label={t('common.notes')} htmlFor="notes" className="sm:col-span-2">
+            <Field
+              label={t('contract.agreements')}
+              hint={t('contract.agreementsHint')}
+              htmlFor="notes"
+              className="sm:col-span-2"
+            >
               <Textarea
                 id="notes"
+                rows={6}
                 value={values.notes}
                 onChange={(e) => setValues({ ...values, notes: e.target.value })}
               />
@@ -559,10 +533,7 @@ export function ContractEditorPage() {
         </Card>
 
         <Card>
-          <CardHeader
-            title={t('contract.regions')}
-            description={t('architect.regionNote')}
-          />
+          <CardHeader title={t('contract.regions')} description={t('architect.regionNote')} />
           <CardBody className="space-y-4">
             <div className="grid gap-2 sm:grid-cols-3">
               {PROVINCES.map((province) => (
@@ -624,9 +595,7 @@ export function ContractEditorPage() {
                           onChange={(e) =>
                             setExceptionDrafts((current) =>
                               current.map((item, i) =>
-                                i === index
-                                  ? { ...item, postcode_from: e.target.value }
-                                  : item,
+                                i === index ? { ...item, postcode_from: e.target.value } : item,
                               ),
                             )
                           }
@@ -641,9 +610,7 @@ export function ContractEditorPage() {
                           onChange={(e) =>
                             setExceptionDrafts((current) =>
                               current.map((item, i) =>
-                                i === index
-                                  ? { ...item, postcode_to: e.target.value }
-                                  : item,
+                                i === index ? { ...item, postcode_to: e.target.value } : item,
                               ),
                             )
                           }
@@ -688,11 +655,8 @@ export function ContractEditorPage() {
                         size="sm"
                         icon={<Trash2 className="h-4 w-4" />}
                         onClick={() => {
-                          if (draft.id)
-                            setRemovedExceptions((ids) => [...ids, draft.id!]);
-                          setExceptionDrafts((current) =>
-                            current.filter((_, i) => i !== index),
-                          );
+                          if (draft.id) setRemovedExceptions((ids) => [...ids, draft.id!]);
+                          setExceptionDrafts((current) => current.filter((_, i) => i !== index));
                         }}
                       />
                     </div>
@@ -789,9 +753,7 @@ export function ContractEditorPage() {
                       icon={<Trash2 className="h-4 w-4" />}
                       onClick={() => {
                         if (draft.id) setRemovedTargets((ids) => [...ids, draft.id!]);
-                        setTargetDrafts((current) =>
-                          current.filter((_, i) => i !== index),
-                        );
+                        setTargetDrafts((current) => current.filter((_, i) => i !== index));
                       }}
                     />
                   </div>
@@ -805,11 +767,7 @@ export function ContractEditorPage() {
           <Button type="submit" loading={save.isPending} disabled={!canSave}>
             {t('common.save')}
           </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => navigate('/contracten')}
-          >
+          <Button type="button" variant="secondary" onClick={() => navigate('/contracten')}>
             {t('common.cancel')}
           </Button>
         </div>

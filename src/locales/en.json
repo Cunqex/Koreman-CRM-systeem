@@ -313,7 +313,14 @@
     "contractYear": "Contract year",
     "subagentPctHint": "A subagent's commission percentages come from the main agent's contract. Here Koreman only records which share is passed on.",
     "revokeRegion": "Revoke region claim",
-    "restoreRegion": "Restore region claim"
+    "restoreRegion": "Restore region claim",
+    "editContract": "Edit contract",
+    "noneYet": "No contract yet",
+    "noneYetAgent": "Record the arrangements with {{name}}: commission percentages, region, yearly targets, term and the signed contract.",
+    "noneYetSubagent": "Record what {{parent}} passes on to {{name}} (pass-through percentages), plus region, targets and other arrangements.",
+    "create": "Create contract",
+    "agreements": "Arrangements",
+    "agreementsHint": "Anything outside the fixed fields, such as sample arrangements, exclusivity or special terms."
   },
   "targetScope": {
     "own": "Self-signed",
