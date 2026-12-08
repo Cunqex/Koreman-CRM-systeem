@@ -18,7 +18,7 @@ type SessionState = {
   /** Authenticator Assurance Level of the current token: 'aal1' or 'aal2'. */
   aal: string | null;
   loading: boolean;
-  /** Admins must reach aal2 before any admin screen or admin RLS policy opens up. */
+  /** Altijd false: tweestapsverificatie voor admins staat uit. */
   needsMfa: boolean;
   isAdmin: boolean;
   isAgent: boolean;
@@ -94,7 +94,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       role,
       aal,
       loading,
-      needsMfa: role === 'admin' && aal !== 'aal2',
+      // Tweestapsverificatie staat uit; zie migratie 20261208120000.
+      needsMfa: false,
       isAdmin: role === 'admin',
       isAgent: role === 'agent',
       isSubagent: role === 'subagent',

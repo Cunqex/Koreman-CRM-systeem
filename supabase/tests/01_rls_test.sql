@@ -246,27 +246,20 @@ begin
   detail := format('verwacht 0, kreeg %s', v_c);
   return next;
 
-  ------------------------------------------------------- admin zonder aal2
+  ----------------------------------- admin zonder aal2 (2FA staat uit sinds 2026-12-08)
   perform set_config('request.jwt.claims',
     '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated","aal":"aal1"}', true);
 
   select public.is_admin() into v_flag;
-  ok := v_flag = false;
-  test := 'admin zonder aal2 is geen admin';
+  ok := v_flag;
+  test := 'admin zonder aal2 is admin (tweestapsverificatie uit)';
   detail := format('is_admin() gaf %s', v_flag);
   return next;
 
   select count(*) into v_a from public.architects;
-  ok := v_a = 0;
-  test := 'admin zonder aal2 ziet geen architecten';
-  detail := format('verwacht 0, kreeg %s', v_a);
-  return next;
-
-  select count(*) into v_b from public.profiles
-  where id = '11111111-1111-1111-1111-111111111111';
-  ok := v_b = 1;
-  test := 'admin zonder aal2 leest wel eigen profiel';
-  detail := format('verwacht 1, kreeg %s', v_b);
+  ok := v_a >= 3;
+  test := 'admin zonder aal2 ziet alle architecten';
+  detail := format('verwacht >= 3, kreeg %s', v_a);
   return next;
 
   ---------------------------------------------------------- admin met aal2

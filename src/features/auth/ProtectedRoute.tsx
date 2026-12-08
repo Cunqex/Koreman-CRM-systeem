@@ -33,8 +33,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
     return <Navigate to="/login?reden=gedeactiveerd" replace />;
   }
 
-  // Admins are pushed to MFA enrolment or verification until the token is aal2;
-  // the admin RLS policies also require aal2, so nothing would load anyway.
+  // Tweestapsverificatie staat uit; needsMfa is altijd false.
   if (needsMfa) return <Navigate to="/mfa" replace />;
 
   return <>{children}</>;
