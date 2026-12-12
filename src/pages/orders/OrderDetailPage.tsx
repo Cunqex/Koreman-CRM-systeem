@@ -318,14 +318,8 @@ export function OrderDetailPage() {
                         {line.design_id ? (
                           <p className="text-xs text-navy-400">
                             {[
-                              line.color_mode === 'custom'
-                                ? [
-                                    line.color_ars && `ARS ${line.color_ars}`,
-                                    line.color_koreman && `Koreman ${line.color_koreman}`,
-                                  ]
-                                    .filter(Boolean)
-                                    .join(', ') || t('catalog.customColor')
-                                : t('catalog.standardColor'),
+                              line.color_ars && `ARS ${line.color_ars}`,
+                              line.color_koreman && `Koreman ${line.color_koreman}`,
                               line.pile_height && `${t('catalog.pileHeight')} ${line.pile_height}`,
                               line.material,
                             ]

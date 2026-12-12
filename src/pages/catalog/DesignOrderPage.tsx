@@ -273,40 +273,22 @@ export function DesignOrderPage() {
                 />
               </Field>
 
-              <Field label={t('catalog.color')} htmlFor="colorMode" className="sm:col-span-2">
-                <Select
-                  id="colorMode"
-                  value={config.colorMode}
-                  onChange={(e) => set({ colorMode: e.target.value as 'standard' | 'custom' })}
-                >
-                  <option value="standard">
-                    {t('catalog.standardColor')}
-                    {design.standard_color ? `: ${design.standard_color}` : ''}
-                  </option>
-                  <option value="custom">{t('catalog.customColor')}</option>
-                </Select>
+              <Field label={t('catalog.colorArs')} htmlFor="ars" hint={t('catalog.colorHint')}>
+                <Input
+                  id="ars"
+                  value={config.colorArs ?? ''}
+                  placeholder="bv. ARS AD11 & AH12"
+                  onChange={(e) => set({ colorArs: e.target.value })}
+                />
               </Field>
-
-              {config.colorMode === 'custom' ? (
-                <>
-                  <Field label={t('catalog.colorArs')} htmlFor="ars" hint={t('catalog.colorHint')}>
-                    <Input
-                      id="ars"
-                      value={config.colorArs ?? ''}
-                      placeholder="bv. ARS AD11 & AH12"
-                      onChange={(e) => set({ colorArs: e.target.value })}
-                    />
-                  </Field>
-                  <Field label={t('catalog.colorKoreman')} htmlFor="kor">
-                    <Input
-                      id="kor"
-                      value={config.colorKoreman ?? ''}
-                      placeholder="bv. KO-A136"
-                      onChange={(e) => set({ colorKoreman: e.target.value })}
-                    />
-                  </Field>
-                </>
-              ) : null}
+              <Field label={t('catalog.colorKoreman')} htmlFor="kor">
+                <Input
+                  id="kor"
+                  value={config.colorKoreman ?? ''}
+                  placeholder="bv. KO-A136"
+                  onChange={(e) => set({ colorKoreman: e.target.value })}
+                />
+              </Field>
 
               <Field label={t('catalog.pileHeight')} htmlFor="pile">
                 {method && method.pile_heights.length > 0 ? (
