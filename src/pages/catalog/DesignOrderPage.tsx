@@ -130,10 +130,10 @@ export function DesignOrderPage() {
         }
       />
 
-      <div className="grid gap-4 lg:grid-cols-5">
-        <div className="lg:col-span-2">
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="lg:col-span-1">
           <Card>
-            <div className="aspect-[3/4] overflow-hidden rounded-t-xl bg-canvas">
+            <div className="aspect-[4/3] max-h-72 w-full overflow-hidden rounded-t-xl bg-canvas sm:max-h-80 lg:aspect-square lg:max-h-none">
               {design.images[photo] ? (
                 <img
                   src={design.images[photo]}
@@ -169,7 +169,7 @@ export function DesignOrderPage() {
           </Card>
         </div>
 
-        <div className="space-y-4 lg:col-span-3">
+        <div className="space-y-4 lg:col-span-2">
           <Card>
             <CardHeader title={t('catalog.configure')} />
             <CardBody className="grid gap-4 sm:grid-cols-2">
