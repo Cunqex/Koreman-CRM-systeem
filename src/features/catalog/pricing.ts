@@ -1,3 +1,4 @@
+import type { SketchFile } from './Sketches';
 import type { DesignRow, OrderLineShape } from '@/types/database';
 
 /**
@@ -17,6 +18,7 @@ export type LineConfig = {
   material?: string;
   quantity: number;
   notes?: string;
+  sketches?: SketchFile[];
 };
 
 export type CustomReason = 'maat' | 'vorm' | 'kleur' | 'maakwijze';

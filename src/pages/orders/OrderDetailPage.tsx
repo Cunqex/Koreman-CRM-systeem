@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Pencil } from 'lucide-react';
+import { SketchList } from '@/features/catalog/Sketches';
 import { supabase } from '@/lib/supabase';
 import { useSession } from '@/features/auth/SessionProvider';
 import { useArchitects, useProfiles } from '@/features/architects/queries';
@@ -345,6 +346,7 @@ export function OrderDetailPage() {
                         {line.custom_edits ? (
                           <p className="mt-1 text-xs text-navy-500">{line.custom_edits}</p>
                         ) : null}
+                        <SketchList files={line.attachments} />
                       </td>
                       <td className="px-5 py-4">{line.shape ? t(`shape.${line.shape}`) : '—'}</td>
                       <td className="px-5 py-4 text-right tabular-nums">{line.quantity}</td>

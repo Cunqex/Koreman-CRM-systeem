@@ -670,5 +670,11 @@
     "uploadImages": "Upload photos",
     "imageUrlPlaceholder": "…or paste a link to a photo",
     "addUrl": "Add link"
+  },
+  "sketch": {
+    "label": "Sketches or photos",
+    "hint": "E.g. a sketch of an organic or custom shape. Photo, image or PDF, max. 20 MB per file.",
+    "add": "Add file",
+    "tooLarge": "{{name}} is larger than 20 MB."
   }
 }

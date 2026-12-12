@@ -10,6 +10,7 @@ import {
   useDesign,
   useDesignPrices,
 } from '@/features/catalog/queries';
+import { SketchUploader } from '@/features/catalog/Sketches';
 import { estimateLine, parseSize, type LineConfig } from '@/features/catalog/pricing';
 import { money } from '@/lib/format';
 import type { OrderLineShape } from '@/types/database';
@@ -130,8 +131,8 @@ export function DesignOrderPage() {
         }
       />
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-1">
+      <div className="grid gap-4 lg:grid-cols-5">
+        <div className="lg:col-span-2">
           <Card>
             <div className="aspect-[4/3] max-h-72 w-full overflow-hidden rounded-t-xl bg-canvas sm:max-h-80 lg:aspect-square lg:max-h-none">
               {design.images[photo] ? (
@@ -169,7 +170,7 @@ export function DesignOrderPage() {
           </Card>
         </div>
 
-        <div className="space-y-4 lg:col-span-2">
+        <div className="space-y-4 lg:col-span-3">
           <Card>
             <CardHeader title={t('catalog.configure')} />
             <CardBody className="grid gap-4 sm:grid-cols-2">
@@ -372,6 +373,17 @@ export function DesignOrderPage() {
                   value={config.notes ?? ''}
                   placeholder={t('catalog.lineNotesPlaceholder')}
                   onChange={(e) => set({ notes: e.target.value })}
+                />
+              </Field>
+
+              <Field
+                label={t('sketch.label')}
+                hint={t('sketch.hint')}
+                className="sm:col-span-2"
+              >
+                <SketchUploader
+                  files={config.sketches ?? []}
+                  onChange={(sketches) => set({ sketches })}
                 />
               </Field>
             </CardBody>
