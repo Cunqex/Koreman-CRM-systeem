@@ -14,7 +14,7 @@ import {
   useDesignPrices,
   useDesigns,
 } from '@/features/catalog/queries';
-import { estimateLine } from '@/features/catalog/pricing';
+import { colorModeOf, estimateLine } from '@/features/catalog/pricing';
 import { money } from '@/lib/format';
 import {
   Alert,
@@ -89,9 +89,9 @@ export function CartPage() {
           width_cm: l.widthCm,
           length_cm: l.lengthCm,
           shape: l.shape,
-          color_mode: l.colorMode,
-          color_ars: l.colorMode === 'custom' ? (l.colorArs ?? '') : '',
-          color_koreman: l.colorMode === 'custom' ? (l.colorKoreman ?? '') : '',
+          color_mode: colorModeOf(l),
+          color_ars: l.colorArs ?? '',
+          color_koreman: l.colorKoreman ?? '',
           pile_height: l.pileHeight ?? '',
           material: l.material ?? '',
           quantity: l.quantity,
@@ -166,14 +166,8 @@ export function CartPage() {
                         </p>
                         <p className="text-xs text-navy-400">
                           {[
-                            line.colorMode === 'custom'
-                              ? [
-                                  line.colorArs && `ARS ${line.colorArs}`,
-                                  line.colorKoreman && `Koreman ${line.colorKoreman}`,
-                                ]
-                                  .filter(Boolean)
-                                  .join(', ') || t('catalog.customColor')
-                              : t('catalog.standardColor'),
+                            line.colorArs && `ARS ${line.colorArs}`,
+                            line.colorKoreman && `Koreman ${line.colorKoreman}`,
                             line.pileHeight && `${t('catalog.pileHeight')} ${line.pileHeight}`,
                             line.material,
                           ]

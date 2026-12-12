@@ -21,6 +21,12 @@ export type LineConfig = {
   sketches?: SketchFile[];
 };
 
+/** Kleuren zijn altijd eigen kleuren; 'custom' zodra er iets is ingevuld. */
+export function colorModeOf(config: LineConfig): 'standard' | 'custom' {
+  return config.colorArs?.trim() || config.colorKoreman?.trim() ? 'custom' : 'standard';
+}
+
+// 'kleur' komt alleen nog voor bij oudere orderregels.
 export type CustomReason = 'maat' | 'vorm' | 'kleur' | 'maakwijze';
 
 export function parseSize(value: string): [number, number] | null {
@@ -45,7 +51,6 @@ export function customReasons(design: DesignRow, config: LineConfig): CustomReas
     if (!standard) reasons.push('maat');
   }
   if (config.shape !== 'rechthoek') reasons.push('vorm');
-  if (config.colorMode === 'custom') reasons.push('kleur');
   if (
     design.standard_construction_id &&
     config.constructionId !== design.standard_construction_id
