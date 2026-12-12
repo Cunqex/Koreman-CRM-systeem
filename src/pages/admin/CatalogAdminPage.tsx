@@ -1,7 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ImageOff, Plus, Save, Wand2 } from 'lucide-react';
+import {
+  Eye,
+  EyeOff,
+  ImageOff,
+  Loader2,
+  Plus,
+  Save,
+  Star,
+  Trash2,
+  Upload,
+  Wand2,
+  X,
+} from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useCollections } from '@/features/orders/queries';
 import {
@@ -20,6 +32,7 @@ import {
   CardBody,
   CardHeader,
   Checkbox,
+  ConfirmDialog,
   DataTable,
   Field,
   Input,
@@ -90,16 +103,67 @@ export function CatalogAdminPage() {
 // ---------------------------------------------------------------------------
 // Designs
 // ---------------------------------------------------------------------------
+const IMAGE_BUCKET = 'design-images';
+
+/** Pad binnen de eigen bucket, of null voor een foto van elders (bv. de B2B-site). */
+function ownImagePath(url: string) {
+  const marker = `/storage/v1/object/public/${IMAGE_BUCKET}/`;
+  const i = url.indexOf(marker);
+  return i === -1 ? null : decodeURIComponent(url.slice(i + marker.length));
+}
+
+async function deleteDesigns(designs: DesignRow[]) {
+  const ids = designs.map((d) => d.id);
+  const { error } = await supabase.from('designs').delete().in('id', ids);
+  if (error) throw error;
+  // Eigen geüploade foto's opruimen; foto's van de B2B-site laten we staan.
+  const paths = designs.flatMap((d) => d.images.map(ownImagePath)).filter(Boolean) as string[];
+  if (paths.length > 0) await supabase.storage.from(IMAGE_BUCKET).remove(paths);
+}
+
 function DesignsTab({ search }: { search: string }) {
   const { t } = useTranslation();
+  const invalidate = useInvalidateCatalog();
   const { data: designs = [], isLoading, error } = useDesigns();
   const { data: prices = [] } = useDesignPrices();
   const { data: methods = [] } = useConstructionMethods();
   const { data: collections = [] } = useCollections();
   const [editing, setEditing] = useState<DesignRow | 'new' | null>(null);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [filter, setFilter] = useState('');
+  const [bulkCollection, setBulkCollection] = useState('');
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const collectionName = new Map(collections.map((c) => [c.id, c.name]));
   const methodName = new Map(methods.map((m) => [m.id, m.name]));
+
+  const rows = designs.filter((d) =>
+    filter === '' ? true : filter === 'none' ? !d.collection_id : d.collection_id === filter,
+  );
+  const selectedRows = designs.filter((d) => selected.includes(d.id));
+
+  const bulk = useMutation({
+    mutationFn: async (
+      action:
+        | { kind: 'collection'; value: string | null }
+        | { kind: 'active'; value: boolean }
+        | { kind: 'delete' },
+    ) => {
+      if (action.kind === 'delete') return deleteDesigns(selectedRows);
+      const patch =
+        action.kind === 'collection' ? { collection_id: action.value } : { active: action.value };
+      const { error: updateError } = await supabase
+        .from('designs')
+        .update(patch)
+        .in('id', selected);
+      if (updateError) throw updateError;
+    },
+    onSuccess: (_data, action) => {
+      if (action.kind === 'delete') setSelected([]);
+      setConfirmDelete(false);
+      invalidate();
+    },
+  });
 
   const columns: Column<DesignRow>[] = [
     {
@@ -170,27 +234,243 @@ function DesignsTab({ search }: { search: string }) {
 
   return (
     <>
-      <div className="mb-3 flex justify-end">
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+        <Field label={t('catalogAdmin.filterCollection')} htmlFor="d-filter">
+          <Select id="d-filter" value={filter} onChange={(e) => setFilter(e.target.value)}>
+            <option value="">{t('common.all')}</option>
+            {collections.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+            <option value="none">{t('catalogAdmin.noCollection')}</option>
+          </Select>
+        </Field>
         <Button icon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>
           {t('catalogAdmin.addDesign')}
         </Button>
       </div>
+
+      {selected.length > 0 ? (
+        <Card className="mb-3">
+          <CardBody className="flex flex-wrap items-end gap-3">
+            <p className="w-full text-sm font-medium text-navy-800 sm:w-auto sm:self-center">
+              {t('catalogAdmin.selectedCount', { count: selected.length })}
+            </p>
+            <Field label={t('catalogAdmin.moveToCollection')} htmlFor="d-bulk-col">
+              <Select
+                id="d-bulk-col"
+                value={bulkCollection}
+                onChange={(e) => setBulkCollection(e.target.value)}
+              >
+                <option value="">—</option>
+                {collections.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+                <option value="none">{t('catalogAdmin.noCollection')}</option>
+              </Select>
+            </Field>
+            <Button
+              variant="secondary"
+              disabled={!bulkCollection}
+              loading={bulk.isPending}
+              onClick={() =>
+                bulk.mutate({
+                  kind: 'collection',
+                  value: bulkCollection === 'none' ? null : bulkCollection,
+                })
+              }
+            >
+              {t('catalogAdmin.apply')}
+            </Button>
+            <Button
+              variant="secondary"
+              icon={<EyeOff className="h-4 w-4" />}
+              onClick={() => bulk.mutate({ kind: 'active', value: false })}
+            >
+              {t('catalogAdmin.hide')}
+            </Button>
+            <Button
+              variant="secondary"
+              icon={<Eye className="h-4 w-4" />}
+              onClick={() => bulk.mutate({ kind: 'active', value: true })}
+            >
+              {t('catalogAdmin.show')}
+            </Button>
+            <Button
+              variant="danger"
+              icon={<Trash2 className="h-4 w-4" />}
+              onClick={() => setConfirmDelete(true)}
+            >
+              {t('catalogAdmin.delete')}
+            </Button>
+            <Button variant="ghost" onClick={() => setSelected([])}>
+              {t('common.cancel')}
+            </Button>
+            {bulk.error ? (
+              <Alert tone="error" className="w-full">
+                {(bulk.error as Error).message}
+              </Alert>
+            ) : null}
+          </CardBody>
+        </Card>
+      ) : null}
+
       <Card>
         <DataTable
           columns={columns}
-          rows={designs}
+          rows={rows}
           rowKey={(row) => row.id}
           loading={isLoading}
           error={error}
           search={search}
           onRowClick={setEditing}
+          selectable
+          selected={selected}
+          onSelectedChange={setSelected}
           initialSort={{ key: 'name', dir: 'asc' }}
           emptyTitle={t('catalogAdmin.designs')}
           emptyDescription={t('catalogAdmin.noDesigns')}
         />
       </Card>
       <DesignEditor design={editing} onClose={() => setEditing(null)} />
+      <ConfirmDialog
+        open={confirmDelete}
+        onClose={() => setConfirmDelete(false)}
+        title={t('catalogAdmin.deleteTitle', { count: selected.length })}
+        description={t('catalogAdmin.deleteHelp')}
+        confirmLabel={t('catalogAdmin.delete')}
+        danger
+        loading={bulk.isPending}
+        onConfirm={() => bulk.mutate({ kind: 'delete' })}
+      />
     </>
+  );
+}
+
+function ImageManager({
+  images,
+  onChange,
+}: {
+  images: string[];
+  onChange: (images: string[]) => void;
+}) {
+  const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [url, setUrl] = useState('');
+
+  async function upload(files: FileList | null) {
+    if (!files || files.length === 0) return;
+    setBusy(true);
+    setUploadError(null);
+    const added: string[] = [];
+    for (const file of Array.from(files)) {
+      const safeName = file.name.replace(/[^\w.\-]+/g, '_');
+      const path = `${crypto.randomUUID()}-${safeName}`;
+      const { error } = await supabase.storage
+        .from(IMAGE_BUCKET)
+        .upload(path, file, { contentType: file.type });
+      if (error) {
+        setUploadError(`${file.name}: ${error.message}`);
+        continue;
+      }
+      added.push(supabase.storage.from(IMAGE_BUCKET).getPublicUrl(path).data.publicUrl);
+    }
+    onChange([...images, ...added]);
+    setBusy(false);
+  }
+
+  const move = (i: number) => onChange([images[i], ...images.filter((_, j) => j !== i)]);
+  const remove = (i: number) => onChange(images.filter((_, j) => j !== i));
+
+  return (
+    <div className="space-y-3">
+      {images.length > 0 ? (
+        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+          {images.map((src, i) => (
+            <li
+              key={src + i}
+              className="group relative overflow-hidden rounded-lg border border-line"
+            >
+              <img src={src} alt="" className="aspect-[3/4] w-full object-cover" />
+              {i === 0 ? (
+                <span className="absolute left-1 top-1 rounded bg-navy-900/80 px-1.5 py-0.5 text-[10px] font-medium text-white">
+                  {t('catalogAdmin.mainImage')}
+                </span>
+              ) : null}
+              <div className="absolute inset-x-0 bottom-0 flex justify-between bg-gradient-to-t from-navy-950/70 to-transparent p-1">
+                {i > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => move(i)}
+                    aria-label={t('catalogAdmin.makeMain')}
+                    title={t('catalogAdmin.makeMain')}
+                    className="rounded bg-white/90 p-1 text-navy-800 hover:bg-white"
+                  >
+                    <Star className="h-3.5 w-3.5" />
+                  </button>
+                ) : (
+                  <span />
+                )}
+                <button
+                  type="button"
+                  onClick={() => remove(i)}
+                  aria-label={t('catalogAdmin.removeImage')}
+                  title={t('catalogAdmin.removeImage')}
+                  className="rounded bg-white/90 p-1 text-status-redfg hover:bg-white"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-navy-400">{t('catalogAdmin.noImages')}</p>
+      )}
+
+      <div className="flex flex-wrap items-center gap-2">
+        <label
+          className={
+            'inline-flex cursor-pointer items-center gap-2 rounded-lg bg-navy-950 px-3 py-2 text-sm font-medium text-white hover:bg-navy-800 ' +
+            (busy ? 'pointer-events-none opacity-60' : '')
+          }
+        >
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+          {t('catalogAdmin.uploadImages')}
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            className="sr-only"
+            onChange={(e) => {
+              void upload(e.target.files);
+              e.target.value = '';
+            }}
+          />
+        </label>
+        <Input
+          className="min-w-0 flex-1"
+          placeholder={t('catalogAdmin.imageUrlPlaceholder')}
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+        />
+        <Button
+          variant="secondary"
+          disabled={!/^https?:\/\//.test(url.trim())}
+          onClick={() => {
+            onChange([...images, url.trim()]);
+            setUrl('');
+          }}
+        >
+          {t('catalogAdmin.addUrl')}
+        </Button>
+      </div>
+      {uploadError ? <Alert tone="error">{uploadError}</Alert> : null}
+    </div>
   );
 }
 
@@ -208,12 +488,13 @@ function DesignEditor({
   const { data: collections = [] } = useCollections();
   const isNew = design === 'new';
   const current = design && design !== 'new' ? design : null;
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const [values, setValues] = useState({
     name: '',
     collection_id: '',
     description: '',
-    images: '',
+    images: [] as string[],
     standard_construction_id: '',
     standard_sizes: '',
     standard_color: '',
@@ -227,7 +508,7 @@ function DesignEditor({
       name: current?.name ?? '',
       collection_id: current?.collection_id ?? '',
       description: current?.description ?? '',
-      images: (current?.images ?? []).join('\n'),
+      images: current?.images ?? [],
       standard_construction_id: current?.standard_construction_id ?? '',
       standard_sizes: (current?.standard_sizes ?? []).join(', '),
       standard_color: current?.standard_color ?? '',
@@ -247,7 +528,7 @@ function DesignEditor({
         name: values.name.trim(),
         collection_id: values.collection_id || null,
         description: values.description.trim() || null,
-        images: splitList(values.images.replace(/\s+(?=https?:)/g, '\n')),
+        images: values.images,
         standard_construction_id: values.standard_construction_id || null,
         standard_sizes: splitList(values.standard_sizes),
         standard_color: values.standard_color.trim() || null,
@@ -270,147 +551,173 @@ function DesignEditor({
     },
   });
 
+  const remove = useMutation({
+    mutationFn: () => deleteDesigns(current ? [current] : []),
+    onSuccess: () => {
+      setConfirmDelete(false);
+      invalidate();
+      onClose();
+    },
+  });
+
   return (
-    <Modal
-      open={Boolean(design)}
-      onClose={onClose}
-      size="lg"
-      title={isNew ? t('catalogAdmin.addDesign') : (current?.name ?? '')}
-      closeLabel={t('common.close')}
-      footer={
-        <>
-          <Button variant="secondary" onClick={onClose} disabled={save.isPending}>
-            {t('common.cancel')}
-          </Button>
-          <Button
-            icon={<Save className="h-4 w-4" />}
-            loading={save.isPending}
-            disabled={!values.name.trim()}
-            onClick={() => save.mutate()}
-          >
-            {t('common.save')}
-          </Button>
-        </>
-      }
-    >
-      <div className="grid gap-4 sm:grid-cols-2">
-        {save.error ? (
-          <Alert tone="error" className="sm:col-span-2">
-            {(save.error as Error).message}
-          </Alert>
-        ) : null}
-        <Field label={t('catalogAdmin.name')} htmlFor="d-name" required>
-          <Input
-            id="d-name"
-            value={values.name}
-            onChange={(e) => setValues({ ...values, name: e.target.value })}
-          />
-        </Field>
-        <Field label={t('order.collection')} htmlFor="d-col">
-          <Select
-            id="d-col"
-            value={values.collection_id}
-            onChange={(e) => setValues({ ...values, collection_id: e.target.value })}
-          >
-            <option value="">{t('catalogAdmin.noCollection')}</option>
-            {collections.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </Select>
-        </Field>
+    <>
+      <Modal
+        open={Boolean(design)}
+        onClose={onClose}
+        size="lg"
+        title={isNew ? t('catalogAdmin.addDesign') : (current?.name ?? '')}
+        closeLabel={t('common.close')}
+        footer={
+          <>
+            {current ? (
+              <Button
+                variant="danger"
+                className="mr-auto"
+                icon={<Trash2 className="h-4 w-4" />}
+                onClick={() => setConfirmDelete(true)}
+                disabled={save.isPending}
+              >
+                {t('catalogAdmin.delete')}
+              </Button>
+            ) : null}
+            <Button variant="secondary" onClick={onClose} disabled={save.isPending}>
+              {t('common.cancel')}
+            </Button>
+            <Button
+              icon={<Save className="h-4 w-4" />}
+              loading={save.isPending}
+              disabled={!values.name.trim()}
+              onClick={() => save.mutate()}
+            >
+              {t('common.save')}
+            </Button>
+          </>
+        }
+      >
+        <div className="grid gap-4 sm:grid-cols-2">
+          {save.error ? (
+            <Alert tone="error" className="sm:col-span-2">
+              {(save.error as Error).message}
+            </Alert>
+          ) : null}
+          <Field label={t('catalogAdmin.name')} htmlFor="d-name" required>
+            <Input
+              id="d-name"
+              value={values.name}
+              onChange={(e) => setValues({ ...values, name: e.target.value })}
+            />
+          </Field>
+          <Field label={t('order.collection')} htmlFor="d-col">
+            <Select
+              id="d-col"
+              value={values.collection_id}
+              onChange={(e) => setValues({ ...values, collection_id: e.target.value })}
+            >
+              <option value="">{t('catalogAdmin.noCollection')}</option>
+              {collections.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
 
-        <div className="sm:col-span-2">
-          <p className="mb-1.5 text-sm font-medium text-navy-700">
-            {t('catalogAdmin.pricePerMethod')}
-          </p>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {methods.map((m) => (
-              <label key={m.id} className="flex items-center gap-2">
-                <span className="w-32 shrink-0 text-sm text-navy-600">{m.name}</span>
-                <Input
-                  type="number"
-                  min={0}
-                  step="0.01"
-                  inputMode="decimal"
-                  placeholder={t('catalogAdmin.notAvailable')}
-                  value={priceInputs[m.id] ?? ''}
-                  onChange={(e) => setPriceInputs({ ...priceInputs, [m.id]: e.target.value })}
-                />
-                <span className="text-sm text-navy-400">/m²</span>
-              </label>
-            ))}
+          <div className="sm:col-span-2">
+            <p className="mb-1.5 text-sm font-medium text-navy-700">{t('catalogAdmin.images')}</p>
+            <ImageManager
+              images={values.images}
+              onChange={(images) => setValues((v) => ({ ...v, images }))}
+            />
           </div>
-          <p className="mt-1 text-xs text-navy-400">{t('catalogAdmin.pricePerMethodHelp')}</p>
-        </div>
 
-        <Field label={t('catalogAdmin.standardMethod')} htmlFor="d-std">
-          <Select
-            id="d-std"
-            value={values.standard_construction_id}
-            onChange={(e) => setValues({ ...values, standard_construction_id: e.target.value })}
+          <div className="sm:col-span-2">
+            <p className="mb-1.5 text-sm font-medium text-navy-700">
+              {t('catalogAdmin.pricePerMethod')}
+            </p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {methods.map((m) => (
+                <label key={m.id} className="flex items-center gap-2">
+                  <span className="w-32 shrink-0 text-sm text-navy-600">{m.name}</span>
+                  <Input
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    inputMode="decimal"
+                    placeholder={t('catalogAdmin.notAvailable')}
+                    value={priceInputs[m.id] ?? ''}
+                    onChange={(e) => setPriceInputs({ ...priceInputs, [m.id]: e.target.value })}
+                  />
+                  <span className="text-sm text-navy-400">/m²</span>
+                </label>
+              ))}
+            </div>
+            <p className="mt-1 text-xs text-navy-400">{t('catalogAdmin.pricePerMethodHelp')}</p>
+          </div>
+
+          <Field label={t('catalogAdmin.standardMethod')} htmlFor="d-std">
+            <Select
+              id="d-std"
+              value={values.standard_construction_id}
+              onChange={(e) => setValues({ ...values, standard_construction_id: e.target.value })}
+            >
+              <option value="">—</option>
+              {methods.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label={t('catalogAdmin.standardColor')} htmlFor="d-color">
+            <Input
+              id="d-color"
+              value={values.standard_color}
+              placeholder="bv. Ivory / KO-A136"
+              onChange={(e) => setValues({ ...values, standard_color: e.target.value })}
+            />
+          </Field>
+          <Field
+            label={t('catalogAdmin.standardSizes')}
+            htmlFor="d-sizes"
+            hint={t('catalogAdmin.standardSizesHint')}
+            className="sm:col-span-2"
           >
-            <option value="">—</option>
-            {methods.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.name}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label={t('catalogAdmin.standardColor')} htmlFor="d-color">
-          <Input
-            id="d-color"
-            value={values.standard_color}
-            placeholder="bv. Ivory / KO-A136"
-            onChange={(e) => setValues({ ...values, standard_color: e.target.value })}
-          />
-        </Field>
-        <Field
-          label={t('catalogAdmin.standardSizes')}
-          htmlFor="d-sizes"
-          hint={t('catalogAdmin.standardSizesHint')}
-          className="sm:col-span-2"
-        >
-          <Input
-            id="d-sizes"
-            value={values.standard_sizes}
-            placeholder="170x240, 200x300, 250x350"
-            onChange={(e) => setValues({ ...values, standard_sizes: e.target.value })}
-          />
-        </Field>
-        <Field label={t('catalogAdmin.description')} htmlFor="d-desc" className="sm:col-span-2">
-          <Textarea
-            id="d-desc"
-            rows={3}
-            value={values.description}
-            onChange={(e) => setValues({ ...values, description: e.target.value })}
-          />
-        </Field>
-        <Field
-          label={t('catalogAdmin.images')}
-          htmlFor="d-img"
-          hint={t('catalogAdmin.imagesHint')}
-          className="sm:col-span-2"
-        >
-          <Textarea
-            id="d-img"
-            rows={4}
-            className="font-mono text-xs"
-            value={values.images}
-            onChange={(e) => setValues({ ...values, images: e.target.value })}
-          />
-        </Field>
-        <div className="sm:col-span-2">
-          <Checkbox
-            label={t('catalogAdmin.activeLabel')}
-            checked={values.active}
-            onChange={(e) => setValues({ ...values, active: e.target.checked })}
-          />
+            <Input
+              id="d-sizes"
+              value={values.standard_sizes}
+              placeholder="170x240, 200x300, 250x350"
+              onChange={(e) => setValues({ ...values, standard_sizes: e.target.value })}
+            />
+          </Field>
+          <Field label={t('catalogAdmin.description')} htmlFor="d-desc" className="sm:col-span-2">
+            <Textarea
+              id="d-desc"
+              rows={3}
+              value={values.description}
+              onChange={(e) => setValues({ ...values, description: e.target.value })}
+            />
+          </Field>
+          <div className="sm:col-span-2">
+            <Checkbox
+              label={t('catalogAdmin.activeLabel')}
+              checked={values.active}
+              onChange={(e) => setValues({ ...values, active: e.target.checked })}
+            />
+          </div>
         </div>
-      </div>
-    </Modal>
+      </Modal>
+      <ConfirmDialog
+        open={confirmDelete}
+        onClose={() => setConfirmDelete(false)}
+        title={t('catalogAdmin.deleteTitle', { count: 1 })}
+        description={t('catalogAdmin.deleteHelp')}
+        confirmLabel={t('catalogAdmin.delete')}
+        danger
+        loading={remove.isPending}
+        onConfirm={() => remove.mutate()}
+      />
+    </>
   );
 }
 

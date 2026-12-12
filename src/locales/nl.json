@@ -637,7 +637,6 @@
     "standardSizesHint": "Breedte x lengte in cm, gescheiden door komma's. Een andere maat telt als maatwerk (+toeslag).",
     "description": "Omschrijving",
     "images": "Foto's",
-    "imagesHint": "Eén URL per regel; de eerste is de hoofdfoto.",
     "activeLabel": "Zichtbaar voor agenten",
     "activeShort": "Actief",
     "bulkTitle": "Prijs in één keer instellen",
@@ -652,6 +651,24 @@
     "addMethod": "Maakwijze toevoegen",
     "surchargeTitle": "Maatwerktoeslag",
     "surchargeHelp": "Eén toeslag zodra iets afwijkt van de standaard: maat, kleur, vorm of maakwijze.",
-    "surchargePct": "Toeslag (%)"
+    "surchargePct": "Toeslag (%)",
+    "filterCollection": "Toon collectie",
+    "selectedCount_one": "{{count}} design geselecteerd",
+    "selectedCount_other": "{{count}} designs geselecteerd",
+    "moveToCollection": "Koppel aan collectie",
+    "apply": "Toepassen",
+    "hide": "Verbergen",
+    "show": "Tonen",
+    "delete": "Verwijderen",
+    "deleteTitle_one": "Design verwijderen?",
+    "deleteTitle_other": "{{count}} designs verwijderen?",
+    "deleteHelp": "Het design en de prijzen verdwijnen uit de catalogus. Bestaande orders blijven gewoon bewaard. Wil je het later misschien terug? Kies dan liever Verbergen.",
+    "mainImage": "Hoofdfoto",
+    "makeMain": "Maak hoofdfoto",
+    "removeImage": "Foto weghalen",
+    "noImages": "Nog geen foto's.",
+    "uploadImages": "Foto's uploaden",
+    "imageUrlPlaceholder": "…of plak een link naar een foto",
+    "addUrl": "Link toevoegen"
   }
 }

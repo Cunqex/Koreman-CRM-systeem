@@ -637,7 +637,6 @@
     "standardSizesHint": "Width x length in cm, separated by commas. Any other size counts as custom (+surcharge).",
     "description": "Description",
     "images": "Photos",
-    "imagesHint": "One URL per line; the first is the main photo.",
     "activeLabel": "Visible to agents",
     "activeShort": "Active",
     "bulkTitle": "Set a price in one go",
@@ -652,6 +651,24 @@
     "addMethod": "Add construction",
     "surchargeTitle": "Custom surcharge",
     "surchargeHelp": "One surcharge as soon as anything deviates from standard: size, colour, shape or construction.",
-    "surchargePct": "Surcharge (%)"
+    "surchargePct": "Surcharge (%)",
+    "filterCollection": "Show collection",
+    "selectedCount_one": "{{count}} design selected",
+    "selectedCount_other": "{{count}} designs selected",
+    "moveToCollection": "Move to collection",
+    "apply": "Apply",
+    "hide": "Hide",
+    "show": "Show",
+    "delete": "Delete",
+    "deleteTitle_one": "Delete design?",
+    "deleteTitle_other": "Delete {{count}} designs?",
+    "deleteHelp": "The design and its prices are removed from the catalogue. Existing orders are kept. Might you want it back later? Use Hide instead.",
+    "mainImage": "Main photo",
+    "makeMain": "Make main photo",
+    "removeImage": "Remove photo",
+    "noImages": "No photos yet.",
+    "uploadImages": "Upload photos",
+    "imageUrlPlaceholder": "…or paste a link to a photo",
+    "addUrl": "Add link"
   }
 }
