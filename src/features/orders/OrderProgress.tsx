@@ -98,9 +98,7 @@ export function OrderProgress({ status, paid, clickable = [], onStepClick }: Pro
       {paid || legacyPaid ? (
         <p className="mt-2 text-sm font-medium text-status-greenfg">{t('order.isPaid')}</p>
       ) : null}
-      {hasClickable ? (
-        <p className="mt-3 text-xs text-navy-400">{t('order.stepHint')}</p>
-      ) : null}
+      {hasClickable ? <p className="mt-3 text-xs text-navy-400">{t('order.stepHint')}</p> : null}
     </div>
   );
 }
