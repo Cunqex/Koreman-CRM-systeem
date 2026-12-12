@@ -583,11 +583,7 @@ export function OrderFormPage() {
                   </>
                 ) : (
                   <Alert tone="info">
-                    {estimate.reason === 'architect_excluded'
-                      ? t('architect.excludedFromCommission')
-                      : estimate.reason === 'order_before_transfer'
-                        ? t('origin.koreman_transferred')
-                        : t('commission.one')}
+                    {t(`commission.ineligible.${estimate.reason ?? 'unknown'}`)}
                   </Alert>
                 )}
                 <p className="mt-2 text-xs text-navy-300">

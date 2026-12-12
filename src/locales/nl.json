@@ -263,7 +263,13 @@
     "send": "Versturen",
     "calculated": "Berekend",
     "adjustPriceHelp": "Zolang de bestelling is aangevraagd kun je de prijs per regel nog aanpassen.",
-    "savePrices": "Prijzen opslaan"
+    "savePrices": "Prijzen opslaan",
+    "setStatusTo": "Zet status op ‘{{status}}’",
+    "stepHint": "Klik op de gemarkeerde stap in de tijdlijn om de status te wijzigen.",
+    "statusChangeHelp": "De status wordt ‘{{status}}’. Dit verschijnt ook bij Berichten en status.",
+    "payment": "Betaling",
+    "notPaid": "Nog niet betaald",
+    "payAfterApproval": "Markeren als betaald kan zodra de bestelling is bevestigd."
   },
   "orderStatus": {
     "ingediend": "Aangevraagd",
@@ -361,7 +367,14 @@
     "subagentShare": "Deel subagent",
     "totalCommission": "Totale commissie",
     "payoutOutside": "Uitbetaling verloopt buiten het portaal. Dit overzicht is alleen ter informatie.",
-    "readOnly": "Alleen inzage."
+    "readOnly": "Alleen inzage.",
+    "ineligible": {
+      "architect_excluded": "Geen commissie: deze architect is uitgesloten van commissie.",
+      "claim_not_with_agent": "Geen commissie: deze architect is niet geclaimd door een agent.",
+      "no_contract": "Geen commissie: de agent had op de orderdatum geen geldig contract.",
+      "order_before_transfer": "Geen commissie: deze bestelling is geplaatst vóór de overdracht van de architect aan de agent.",
+      "unknown": "Geen commissie voor deze bestelling."
+    }
   },
   "commissionKind": {
     "commission": "Commissie",
