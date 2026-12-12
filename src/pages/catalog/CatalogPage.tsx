@@ -47,7 +47,10 @@ export function CatalogPage() {
   const tabs = [
     { key: 'all', label: t('common.all'), count: active.length },
     ...collections
-      .filter((c) => !c.is_exclusive && active.some((d) => d.collection_id === c.id))
+      // Vaste hoofdcollecties (sort < 100) altijd tonen, ook als ze nog leeg zijn.
+      .filter(
+        (c) => !c.is_exclusive && (c.sort < 100 || active.some((d) => d.collection_id === c.id)),
+      )
       .map((c) => ({
         key: c.id,
         label: c.name,
@@ -64,6 +67,9 @@ export function CatalogPage() {
       : []),
   ];
 
+  const collectionSort = new Map(collections.map((c) => [c.id, c.sort]));
+  const rank = (id: string | null) => (id ? (collectionSort.get(id) ?? 100) : 1000);
+
   const visible = active.filter((d) => {
     if (collection === 'none' && d.collection_id) return false;
     if (collection !== 'all' && collection !== 'none' && d.collection_id !== collection)
@@ -75,6 +81,10 @@ export function CatalogPage() {
       (collectionName.get(d.collection_id ?? '') ?? '').toLowerCase().includes(q)
     );
   });
+  // Op collectievolgorde (Nuance, Strata, Forma, Terra, Flatwave), daarbinnen op naam.
+  visible.sort(
+    (a, b) => rank(a.collection_id) - rank(b.collection_id) || a.name.localeCompare(b.name),
+  );
 
   return (
     <>

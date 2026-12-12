@@ -262,6 +262,7 @@ export type CollectionRow = Timestamps & {
   description: string | null;
   is_exclusive: boolean;
   exclusive_architect_id: string | null;
+  sort: number;
 };
 
 export type OrderRow = Timestamps & {
