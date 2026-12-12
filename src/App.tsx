@@ -4,6 +4,7 @@ import { Loader2 } from 'lucide-react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SessionProvider } from '@/features/auth/SessionProvider';
+import { CartProvider } from '@/features/catalog/cart';
 import { ProtectedRoute, RoleGate } from '@/features/auth/ProtectedRoute';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
@@ -20,9 +21,7 @@ const ForgotPasswordPage = lazy(() =>
 const ResetPasswordPage = lazy(() =>
   import('@/pages/auth/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage })),
 );
-const MfaPage = lazy(() =>
-  import('@/pages/auth/MfaPage').then((m) => ({ default: m.MfaPage })),
-);
+const MfaPage = lazy(() => import('@/pages/auth/MfaPage').then((m) => ({ default: m.MfaPage })));
 const UsersPage = lazy(() =>
   import('@/pages/admin/UsersPage').then((m) => ({ default: m.UsersPage })),
 );
@@ -36,7 +35,9 @@ const NewArchitectPage = lazy(() =>
   import('@/pages/architects/NewArchitectPage').then((m) => ({ default: m.NewArchitectPage })),
 );
 const ArchitectDetailPage = lazy(() =>
-  import('@/pages/architects/ArchitectDetailPage').then((m) => ({ default: m.ArchitectDetailPage })),
+  import('@/pages/architects/ArchitectDetailPage').then((m) => ({
+    default: m.ArchitectDetailPage,
+  })),
 );
 const ProjectsPage = lazy(() =>
   import('@/pages/projects/ProjectsPage').then((m) => ({ default: m.ProjectsPage })),
@@ -89,6 +90,18 @@ const AuditLogPage = lazy(() =>
 const NotificationsPage = lazy(() =>
   import('@/pages/NotificationsPage').then((m) => ({ default: m.NotificationsPage })),
 );
+const CatalogPage = lazy(() =>
+  import('@/pages/catalog/CatalogPage').then((m) => ({ default: m.CatalogPage })),
+);
+const DesignOrderPage = lazy(() =>
+  import('@/pages/catalog/DesignOrderPage').then((m) => ({ default: m.DesignOrderPage })),
+);
+const CartPage = lazy(() =>
+  import('@/pages/catalog/CartPage').then((m) => ({ default: m.CartPage })),
+);
+const CatalogAdminPage = lazy(() =>
+  import('@/pages/admin/CatalogAdminPage').then((m) => ({ default: m.CatalogAdminPage })),
+);
 const SubagentsPage = lazy(() =>
   import('@/pages/SubagentsPage').then((m) => ({ default: m.SubagentsPage })),
 );
@@ -127,134 +140,148 @@ export default function App() {
       <QueryClientProvider client={queryClient}>
         <HashRouter>
           <SessionProvider>
-            <Suspense fallback={<RouteFallback />}>
-              <Routes>
-              {/* Public */}
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/wachtwoord-vergeten" element={<ForgotPasswordPage />} />
-              <Route path="/wachtwoord-herstellen" element={<ResetPasswordPage />} />
-              <Route path="/mfa" element={<MfaPage />} />
+            <CartProvider>
+              <Suspense fallback={<RouteFallback />}>
+                <Routes>
+                  {/* Public */}
+                  <Route path="/login" element={<LoginPage />} />
+                  <Route path="/wachtwoord-vergeten" element={<ForgotPasswordPage />} />
+                  <Route path="/wachtwoord-herstellen" element={<ResetPasswordPage />} />
+                  <Route path="/mfa" element={<MfaPage />} />
 
-              {/* Everything below requires a session (and aal2 for admins). */}
-              <Route
-                element={
-                  <ProtectedRoute>
-                    <AppLayout />
-                  </ProtectedRoute>
-                }
-              >
-                <Route index element={<DashboardPage />} />
+                  {/* Everything below requires a session (and aal2 for admins). */}
+                  <Route
+                    element={
+                      <ProtectedRoute>
+                        <AppLayout />
+                      </ProtectedRoute>
+                    }
+                  >
+                    <Route index element={<DashboardPage />} />
 
-                <Route
-                  path="agenten"
-                  element={
-                    <RoleGate allow={['admin']}>
-                      <AgentsPage />
-                    </RoleGate>
-                  }
-                />
-                <Route
-                  path="agenten/:agentId"
-                  element={
-                    <RoleGate allow={['admin']}>
-                      <AgentDetailPage />
-                    </RoleGate>
-                  }
-                />
+                    <Route
+                      path="agenten"
+                      element={
+                        <RoleGate allow={['admin']}>
+                          <AgentsPage />
+                        </RoleGate>
+                      }
+                    />
+                    <Route
+                      path="agenten/:agentId"
+                      element={
+                        <RoleGate allow={['admin']}>
+                          <AgentDetailPage />
+                        </RoleGate>
+                      }
+                    />
 
-                <Route path="architecten" element={<ArchitectsPage />} />
-                <Route path="architecten/nieuw" element={<NewArchitectPage />} />
-                <Route path="architecten/:architectId" element={<ArchitectDetailPage />} />
+                    <Route path="architecten" element={<ArchitectsPage />} />
+                    <Route path="architecten/nieuw" element={<NewArchitectPage />} />
+                    <Route path="architecten/:architectId" element={<ArchitectDetailPage />} />
 
-                <Route path="activiteiten" element={<ActivitiesPage />} />
+                    <Route path="activiteiten" element={<ActivitiesPage />} />
 
-                <Route path="stalen" element={<SamplesPage />} />
+                    <Route path="stalen" element={<SamplesPage />} />
 
-                <Route path="projecten" element={<ProjectsPage />} />
-                <Route path="projecten/:projectId" element={<ProjectsPage />} />
+                    <Route path="projecten" element={<ProjectsPage />} />
+                    <Route path="projecten/:projectId" element={<ProjectsPage />} />
 
-                <Route path="orders" element={<OrdersPage />} />
-                <Route path="orders/nieuw" element={<OrderFormPage />} />
-                <Route path="orders/:orderId/bewerken" element={<OrderFormPage />} />
-                <Route path="orders/:orderId" element={<OrderDetailPage />} />
+                    <Route path="bestellen" element={<CatalogPage />} />
+                    <Route path="bestellen/winkelmand" element={<CartPage />} />
+                    <Route path="bestellen/:designId" element={<DesignOrderPage />} />
 
-                <Route path="commissie" element={<CommissionPage />} />
+                    <Route path="orders" element={<OrdersPage />} />
+                    <Route path="orders/nieuw" element={<OrderFormPage />} />
+                    <Route path="orders/:orderId/bewerken" element={<OrderFormPage />} />
+                    <Route path="orders/:orderId" element={<OrderDetailPage />} />
 
-                <Route
-                  path="contracten"
-                  element={
-                    <RoleGate allow={['admin']}>
-                      <ContractsPage />
-                    </RoleGate>
-                  }
-                />
-                <Route
-                  path="contracten/:contractId"
-                  element={
-                    <RoleGate allow={['admin']}>
-                      <ContractEditorPage />
-                    </RoleGate>
-                  }
-                />
-                <Route
-                  path="mijn-contract"
-                  element={
-                    <RoleGate allow={['agent', 'subagent']}>
-                      <MyContractPage />
-                    </RoleGate>
-                  }
-                />
-                <Route
-                  path="subagenten"
-                  element={
-                    <RoleGate allow={['agent']}>
-                      <SubagentsPage />
-                    </RoleGate>
-                  }
-                />
+                    <Route path="commissie" element={<CommissionPage />} />
 
-                <Route
-                  path="prestaties"
-                  element={
-                    <RoleGate allow={['admin']}>
-                      <PerformancePage />
-                    </RoleGate>
-                  }
-                />
-                <Route
-                  path="collecties"
-                  element={
-                    <RoleGate allow={['admin']}>
-                      <CollectionsPage />
-                    </RoleGate>
-                  }
-                />
-                <Route
-                  path="gebruikers"
-                  element={
-                    <RoleGate allow={['admin']}>
-                      <UsersPage />
-                    </RoleGate>
-                  }
-                />
-                <Route
-                  path="audit-log"
-                  element={
-                    <RoleGate allow={['admin']}>
-                      <AuditLogPage />
-                    </RoleGate>
-                  }
-                />
+                    <Route
+                      path="contracten"
+                      element={
+                        <RoleGate allow={['admin']}>
+                          <ContractsPage />
+                        </RoleGate>
+                      }
+                    />
+                    <Route
+                      path="contracten/:contractId"
+                      element={
+                        <RoleGate allow={['admin']}>
+                          <ContractEditorPage />
+                        </RoleGate>
+                      }
+                    />
+                    <Route
+                      path="mijn-contract"
+                      element={
+                        <RoleGate allow={['agent', 'subagent']}>
+                          <MyContractPage />
+                        </RoleGate>
+                      }
+                    />
+                    <Route
+                      path="subagenten"
+                      element={
+                        <RoleGate allow={['agent']}>
+                          <SubagentsPage />
+                        </RoleGate>
+                      }
+                    />
 
-                <Route path="meldingen" element={<NotificationsPage />} />
-                <Route path="profiel" element={<ProfilePage />} />
+                    <Route
+                      path="prestaties"
+                      element={
+                        <RoleGate allow={['admin']}>
+                          <PerformancePage />
+                        </RoleGate>
+                      }
+                    />
+                    <Route
+                      path="catalogus"
+                      element={
+                        <RoleGate allow={['admin']}>
+                          <CatalogAdminPage />
+                        </RoleGate>
+                      }
+                    />
+                    <Route
+                      path="collecties"
+                      element={
+                        <RoleGate allow={['admin']}>
+                          <CollectionsPage />
+                        </RoleGate>
+                      }
+                    />
+                    <Route
+                      path="gebruikers"
+                      element={
+                        <RoleGate allow={['admin']}>
+                          <UsersPage />
+                        </RoleGate>
+                      }
+                    />
+                    <Route
+                      path="audit-log"
+                      element={
+                        <RoleGate allow={['admin']}>
+                          <AuditLogPage />
+                        </RoleGate>
+                      }
+                    />
 
-                <Route path="*" element={<NotFound />} />
-              </Route>
+                    <Route path="meldingen" element={<NotificationsPage />} />
+                    <Route path="profiel" element={<ProfilePage />} />
 
-              <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
-            </Suspense>
+                    <Route path="*" element={<NotFound />} />
+                  </Route>
+
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
+              </Suspense>
+            </CartProvider>
           </SessionProvider>
         </HashRouter>
       </QueryClientProvider>

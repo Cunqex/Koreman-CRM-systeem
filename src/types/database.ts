@@ -6,13 +6,7 @@
  * and keep the domain aliases at the bottom of this file.
  */
 
-export type Json =
-  | string
-  | number
-  | boolean
-  | null
-  | { [key: string]: Json | undefined }
-  | Json[];
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type UserRole = 'admin' | 'agent' | 'subagent';
 export type Province =
@@ -46,21 +40,15 @@ export type ActivityType =
 export type OrderStatus =
   | 'ingediend'
   | 'goedgekeurd'
+  | 'in_productie'
+  | 'onderweg'
+  | 'geleverd'
   | 'afgekeurd'
   | 'betaald'
   | 'geannuleerd'
   | 'retour';
-export type OrderLineShape =
-  | 'rechthoek'
-  | 'rond'
-  | 'ovaal'
-  | 'organisch'
-  | 'anders';
-export type CommissionKind =
-  | 'commission'
-  | 'subagent_share'
-  | 'clawback'
-  | 'correction';
+export type OrderLineShape = 'rechthoek' | 'rond' | 'ovaal' | 'organisch' | 'anders';
+export type CommissionKind = 'commission' | 'subagent_share' | 'clawback' | 'correction';
 export type CommissionPayableBy = 'koreman' | 'parent_agent';
 export type ClaimActionType =
   | 'koreman_takes_over'
@@ -81,7 +69,9 @@ export type NotificationType =
   | 'order_rejected'
   | 'order_paid'
   | 'claim_changed'
-  | 'follow_up_due';
+  | 'follow_up_due'
+  | 'order_status'
+  | 'order_message';
 
 type Timestamps = {
   created_at: string;
@@ -290,6 +280,7 @@ export type OrderRow = Timestamps & {
   approved_by: string | null;
   approved_at: string | null;
   paid_at: string | null;
+  paid_by: string | null;
   cancelled_at: string | null;
 };
 
@@ -305,8 +296,72 @@ export type OrderLineRow = {
   quantity: number;
   advice_price: number;
   sale_price: number;
+  design_id: string | null;
+  construction_id: string | null;
+  construction_name: string | null;
+  pile_height: string | null;
+  material: string | null;
+  color_mode: 'standard' | 'custom' | null;
+  color_ars: string | null;
+  color_koreman: string | null;
+  price_per_m2: number | null;
+  area_m2: number | null;
+  calculated_price: number | null;
+  is_custom: boolean;
+  custom_reasons: string[];
+  surcharge_pct: number;
   created_at: string;
   updated_at: string;
+};
+
+export type ConstructionMethodRow = Timestamps & {
+  id: string;
+  name: string;
+  description: string | null;
+  pile_heights: string[];
+  materials: string[];
+  sort: number;
+  active: boolean;
+  created_by: string | null;
+};
+
+export type DesignRow = Timestamps & {
+  id: string;
+  name: string;
+  shopify_handle: string | null;
+  collection_id: string | null;
+  description: string | null;
+  images: string[];
+  standard_construction_id: string | null;
+  standard_sizes: string[];
+  standard_color: string | null;
+  active: boolean;
+  sort: number;
+  created_by: string | null;
+};
+
+export type DesignPriceRow = Timestamps & {
+  id: string;
+  design_id: string;
+  construction_id: string;
+  price_per_m2: number;
+};
+
+export type CatalogSettingsRow = {
+  id: boolean;
+  custom_surcharge_pct: number;
+  prices_binding: boolean;
+  updated_at: string;
+};
+
+export type OrderMessageRow = {
+  id: string;
+  order_id: string;
+  author_id: string | null;
+  kind: 'message' | 'status';
+  status: OrderStatus | null;
+  body: string;
+  created_at: string;
 };
 
 export type CommissionEntryRow = {
@@ -474,6 +529,11 @@ export type Database = {
       collections: Table<CollectionRow>;
       orders: Table<OrderRow>;
       order_lines: Table<OrderLineRow>;
+      construction_methods: Table<ConstructionMethodRow>;
+      designs: Table<DesignRow>;
+      design_prices: Table<DesignPriceRow>;
+      catalog_settings: Table<CatalogSettingsRow>;
+      order_messages: Table<OrderMessageRow>;
       commission_entries: Table<CommissionEntryRow>;
       claim_actions: Table<ClaimActionRow>;
       samples: Table<SampleRow>;
@@ -512,6 +572,16 @@ export type Database = {
           p_postcode: string | null;
         };
         Returns: { architect_id: string; match_reason: string }[];
+      };
+      place_order: {
+        Args: {
+          p_architect_id: string;
+          p_project_id: string | null;
+          p_reference: string;
+          p_notes: string;
+          p_lines: Record<string, unknown>[];
+        };
+        Returns: string;
       };
     };
     Enums: {

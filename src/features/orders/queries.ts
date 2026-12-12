@@ -43,10 +43,7 @@ export function useCollections() {
     queryKey: ['collections'],
     staleTime: 5 * 60_000,
     queryFn: async (): Promise<CollectionRow[]> => {
-      const { data, error } = await supabase
-        .from('collections')
-        .select('*')
-        .order('name');
+      const { data, error } = await supabase.from('collections').select('*').order('name');
       if (error) throw error;
       return data;
     },

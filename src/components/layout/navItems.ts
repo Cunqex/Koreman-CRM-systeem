@@ -2,6 +2,7 @@ import {
   Award,
   BadgeEuro,
   Boxes,
+  BookOpen,
   Building2,
   CalendarCheck,
   FileSignature,
@@ -9,6 +10,7 @@ import {
   Layers,
   LayoutDashboard,
   ScrollText,
+  ShoppingBag,
   Users,
   UsersRound,
   type LucideIcon,
@@ -70,6 +72,12 @@ const main: NavItem[] = [
     roles: ['admin', 'agent', 'subagent'],
   },
   {
+    to: '/bestellen',
+    labelKey: 'catalog',
+    icon: ShoppingBag,
+    roles: ['admin', 'agent', 'subagent'],
+  },
+  {
     to: '/orders',
     labelKey: 'orders',
     icon: Boxes,
@@ -109,6 +117,7 @@ const manage: NavItem[] = [
     icon: FileSignature,
     roles: ['admin'],
   },
+  { to: '/catalogus', labelKey: 'catalogAdmin', icon: BookOpen, roles: ['admin'] },
   { to: '/collecties', labelKey: 'collections', icon: Boxes, roles: ['admin'] },
   { to: '/gebruikers', labelKey: 'users', icon: Users, roles: ['admin'] },
   {

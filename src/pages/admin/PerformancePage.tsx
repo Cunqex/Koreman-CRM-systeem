@@ -1,3 +1,4 @@
+import { isPaidOrder } from '@/features/orders/paid';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -69,9 +70,7 @@ export function PerformancePage() {
 
   const agents = profiles.filter((profile) => profile.role !== 'admin');
 
-  const scopedOrders = agentId
-    ? orders.filter((order) => order.agent_id === agentId)
-    : orders;
+  const scopedOrders = agentId ? orders.filter((order) => order.agent_id === agentId) : orders;
   const scopedArchitects = agentId
     ? architects.filter((architect) => architect.agent_id === agentId)
     : architects;
@@ -79,11 +78,8 @@ export function PerformancePage() {
     ? activities.filter((activity) => activity.agent_id === agentId)
     : activities;
 
-  const paid = scopedOrders.filter((order) => order.status === 'betaald');
-  const architectById = useMemo(
-    () => new Map(architects.map((a) => [a.id, a])),
-    [architects],
-  );
+  const paid = scopedOrders.filter(isPaidOrder);
+  const architectById = useMemo(() => new Map(architects.map((a) => [a.id, a])), [architects]);
 
   // Omzet per maand, gesplitst in zelf getekend en overgedragen.
   const revenueData = useMemo(() => {
@@ -91,15 +87,10 @@ export function PerformancePage() {
     return months.map((month) => {
       const inMonth = paid.filter((order) => order.order_date.slice(0, 7) === month);
       const own = inMonth
-        .filter(
-          (order) => architectById.get(order.architect_id)?.origin === 'agent_signed',
-        )
+        .filter((order) => architectById.get(order.architect_id)?.origin === 'agent_signed')
         .reduce((sum, order) => sum + orderTotal(order), 0);
       const transferred = inMonth
-        .filter(
-          (order) =>
-            architectById.get(order.architect_id)?.origin === 'koreman_transferred',
-        )
+        .filter((order) => architectById.get(order.architect_id)?.origin === 'koreman_transferred')
         .reduce((sum, order) => sum + orderTotal(order), 0);
       return { month: month.slice(5), own, transferred };
     });
@@ -139,8 +130,7 @@ export function PerformancePage() {
 
   const conversion =
     scopedArchitects.length > 0
-      ? (scopedArchitects.filter((a) => a.status === 'klant').length /
-          scopedArchitects.length) *
+      ? (scopedArchitects.filter((a) => a.status === 'klant').length / scopedArchitects.length) *
         100
       : null;
 
@@ -170,10 +160,7 @@ export function PerformancePage() {
       header: t('architect.one'),
       sortValue: (row) => row.architect!.last_name,
       cell: (row) => (
-        <Link
-          to={`/architecten/${row.id}`}
-          className="font-medium text-navy-900 hover:underline"
-        >
+        <Link to={`/architecten/${row.id}`} className="font-medium text-navy-900 hover:underline">
           {row.architect!.first_name} {row.architect!.last_name}
         </Link>
       ),
@@ -268,9 +255,7 @@ export function PerformancePage() {
                     <CartesianGrid stroke="#E7E9EE" vertical={false} />
                     <XAxis dataKey="week" stroke="#9aa1c2" fontSize={12} />
                     <YAxis stroke="#9aa1c2" fontSize={12} allowDecimals={false} />
-                    <Tooltip
-                      contentStyle={{ borderRadius: 12, border: '1px solid #E7E9EE' }}
-                    />
+                    <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #E7E9EE' }} />
                     <Line
                       type="monotone"
                       dataKey="count"
@@ -304,9 +289,7 @@ export function PerformancePage() {
                       fontSize={12}
                       width={110}
                     />
-                    <Tooltip
-                      contentStyle={{ borderRadius: 12, border: '1px solid #E7E9EE' }}
-                    />
+                    <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #E7E9EE' }} />
                     <Bar dataKey="count" name={t('activity.other')} radius={[0, 4, 4, 0]}>
                       {activityTypeData.map((_, index) => (
                         <Cell key={index} fill={ACCENTS[index % ACCENTS.length]} />
@@ -335,9 +318,7 @@ export function PerformancePage() {
                   <CartesianGrid stroke="#E7E9EE" vertical={false} />
                   <XAxis dataKey="label" stroke="#9aa1c2" fontSize={12} />
                   <YAxis stroke="#9aa1c2" fontSize={12} allowDecimals={false} />
-                  <Tooltip
-                    contentStyle={{ borderRadius: 12, border: '1px solid #E7E9EE' }}
-                  />
+                  <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #E7E9EE' }} />
                   <Bar dataKey="count" name={t('architect.other')} radius={[4, 4, 0, 0]}>
                     {pipelineData.map((_, index) => (
                       <Cell key={index} fill={ACCENTS[index % ACCENTS.length]} />
@@ -379,10 +360,7 @@ export function PerformancePage() {
               {number(
                 scopedArchitects.filter((architect) => {
                   if (!architect.last_activity_at) return architect.status !== 'inactief';
-                  return (
-                    Date.now() - Date.parse(architect.last_activity_at) >
-                    60 * 86_400_000
-                  );
+                  return Date.now() - Date.parse(architect.last_activity_at) > 60 * 86_400_000;
                 }).length,
               )}
             </span>

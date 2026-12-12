@@ -1,3 +1,4 @@
+import { isPaidOrder } from '@/features/orders/paid';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -14,15 +15,7 @@ import {
 import { useOrders } from '@/features/orders/queries';
 import { money, number, percent } from '@/lib/format';
 import type { ProfileRow } from '@/types/database';
-import {
-  Alert,
-  Badge,
-  Button,
-  Card,
-  DataTable,
-  PageHeader,
-  type Column,
-} from '@/components/ui';
+import { Alert, Badge, Button, Card, DataTable, PageHeader, type Column } from '@/components/ui';
 
 type AgentRow = ProfileRow & {
   architectCount: number;
@@ -49,9 +42,7 @@ export function AgentsPage() {
   const { data: contracts = [] } = useContracts();
 
   const rows = useMemo<AgentRow[]>(() => {
-    const openContract = new Map(
-      contracts.filter((c) => !c.end_date).map((c) => [c.agent_id, c]),
-    );
+    const openContract = new Map(contracts.filter((c) => !c.end_date).map((c) => [c.agent_id, c]));
 
     return profiles
       .filter((profile) => profile.role !== 'admin')
@@ -60,23 +51,16 @@ export function AgentsPage() {
         architectCount: architects.filter((a) => a.agent_id === profile.id).length,
         activityCount: activities.filter((a) => a.agent_id === profile.id).length,
         revenue: orders
-          .filter(
-            (order) => order.agent_id === profile.id && order.status === 'betaald',
-          )
+          .filter((order) => order.agent_id === profile.id && isPaidOrder(order))
           .reduce((sum, order) => sum + orderTotal(order), 0),
         commission: entries
-          .filter(
-            (entry) => entry.agent_id === profile.id && entry.payable_by === 'koreman',
-          )
+          .filter((entry) => entry.agent_id === profile.id && entry.payable_by === 'koreman')
           .reduce((sum, entry) => sum + Number(entry.amount), 0),
         ownPct: openContract.get(profile.id)?.own_commission_pct ?? null,
       }));
   }, [profiles, architects, activities, orders, entries, contracts]);
 
-  const parentName = useMemo(
-    () => new Map(profiles.map((p) => [p.id, p.full_name])),
-    [profiles],
-  );
+  const parentName = useMemo(() => new Map(profiles.map((p) => [p.id, p.full_name])), [profiles]);
 
   const columns: Column<AgentRow>[] = [
     {
@@ -86,9 +70,7 @@ export function AgentsPage() {
       cell: (row) => (
         <div>
           <p className="font-medium text-navy-900">{row.full_name}</p>
-          <p className="text-xs text-navy-400">
-            {row.company_name ?? row.email}
-          </p>
+          <p className="text-xs text-navy-400">{row.company_name ?? row.email}</p>
         </div>
       ),
     },
@@ -98,13 +80,9 @@ export function AgentsPage() {
       sortValue: (row) => row.role,
       cell: (row) => (
         <div className="flex flex-col gap-1">
-          <Badge tone={row.role === 'agent' ? 'blue' : 'purple'}>
-            {t(`roles.${row.role}`)}
-          </Badge>
+          <Badge tone={row.role === 'agent' ? 'blue' : 'purple'}>{t(`roles.${row.role}`)}</Badge>
           {row.parent_agent_id ? (
-            <span className="text-xs text-navy-400">
-              {parentName.get(row.parent_agent_id)}
-            </span>
+            <span className="text-xs text-navy-400">{parentName.get(row.parent_agent_id)}</span>
           ) : null}
         </div>
       ),
@@ -143,18 +121,13 @@ export function AgentsPage() {
       align: 'right',
       sortValue: (row) => row.ownPct ?? 0,
       cell: (row) =>
-        row.ownPct === null ? (
-          <span className="text-navy-300">—</span>
-        ) : (
-          percent(row.ownPct)
-        ),
+        row.ownPct === null ? <span className="text-navy-300">—</span> : percent(row.ownPct),
     },
     {
       key: 'active',
       header: t('users.isActive'),
       sortValue: (row) => (row.is_active ? 1 : 0),
-      cell: (row) =>
-        row.is_active ? null : <Badge tone="red">{t('common.no')}</Badge>,
+      cell: (row) => (row.is_active ? null : <Badge tone="red">{t('common.no')}</Badge>),
     },
   ];
 

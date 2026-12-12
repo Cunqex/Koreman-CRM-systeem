@@ -1,3 +1,4 @@
+import { isPaidOrder } from '@/features/orders/paid';
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
@@ -85,9 +86,7 @@ export function lastMonths(count: number) {
   const now = new Date();
   for (let i = count - 1; i >= 0; i -= 1) {
     const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    months.push(
-      `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`,
-    );
+    months.push(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`);
   }
   return months;
 }
@@ -116,26 +115,21 @@ export function useDashboardStats(agentId?: string): {
 } {
   const { data: orders = [], isLoading: ordersLoading } = useOrders();
   const { data: architects = [], isLoading: architectsLoading } = useArchitects();
-  const { data: activities = [], isLoading: activitiesLoading } =
-    useRecentActivities();
+  const { data: activities = [], isLoading: activitiesLoading } = useRecentActivities();
   const { data: entries = [], isLoading: entriesLoading } = useAllCommissionEntries();
 
   const stats = useMemo<DashboardStats>(() => {
-    const scopedOrders = agentId
-      ? orders.filter((order) => order.agent_id === agentId)
-      : orders;
+    const scopedOrders = agentId ? orders.filter((order) => order.agent_id === agentId) : orders;
     const scopedArchitects = agentId
       ? architects.filter((architect) => architect.agent_id === agentId)
       : architects;
     const scopedActivities = agentId
       ? activities.filter((activity) => activity.agent_id === agentId)
       : activities;
-    const scopedEntries = agentId
-      ? entries.filter((entry) => entry.agent_id === agentId)
-      : entries;
+    const scopedEntries = agentId ? entries.filter((entry) => entry.agent_id === agentId) : entries;
 
     const months = lastMonths(12);
-    const paidOrders = scopedOrders.filter((order) => order.status === 'betaald');
+    const paidOrders = scopedOrders.filter(isPaidOrder);
 
     const revenueByMonth = new Map<string, number>();
     for (const order of paidOrders) {
@@ -150,10 +144,7 @@ export function useDashboardStats(agentId?: string): {
     for (const entry of scopedEntries) {
       if (agentId === undefined && entry.payable_by !== 'koreman') continue;
       const key = monthKey(entry.created_at);
-      commissionByMonth.set(
-        key,
-        (commissionByMonth.get(key) ?? 0) + Number(entry.amount),
-      );
+      commissionByMonth.set(key, (commissionByMonth.get(key) ?? 0) + Number(entry.amount));
     }
     const commissionSeries = months.map((month) => commissionByMonth.get(month) ?? 0);
 
@@ -167,9 +158,7 @@ export function useDashboardStats(agentId?: string): {
     const thisMonth = revenueSeries[revenueSeries.length - 1] ?? 0;
     const previousMonth = revenueSeries[revenueSeries.length - 2] ?? 0;
     const revenueDeltaPct =
-      previousMonth > 0
-        ? ((thisMonth - previousMonth) / previousMonth) * 100
-        : null;
+      previousMonth > 0 ? ((thisMonth - previousMonth) / previousMonth) * 100 : null;
 
     const cutoff = Date.now() - 30 * 86_400_000;
 
@@ -180,8 +169,7 @@ export function useDashboardStats(agentId?: string): {
       commissionPaid: commissionSeries.reduce((sum, value) => sum + value, 0),
       commissionSeries,
       activeArchitects: scopedArchitects.filter(
-        (architect) =>
-          architect.status === 'actief' || architect.status === 'klant',
+        (architect) => architect.status === 'actief' || architect.status === 'klant',
       ).length,
       activitySeries,
       activitiesLast30: scopedActivities.filter(
@@ -194,7 +182,6 @@ export function useDashboardStats(agentId?: string): {
 
   return {
     stats,
-    isLoading:
-      ordersLoading || architectsLoading || activitiesLoading || entriesLoading,
+    isLoading: ordersLoading || architectsLoading || activitiesLoading || entriesLoading,
   };
 }

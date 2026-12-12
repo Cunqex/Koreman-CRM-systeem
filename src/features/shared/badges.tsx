@@ -20,6 +20,9 @@ const architectTones: Record<ArchitectStatus, BadgeTone> = {
 const orderTones: Record<OrderStatus, BadgeTone> = {
   ingediend: 'blue',
   goedgekeurd: 'purple',
+  in_productie: 'amber',
+  onderweg: 'blue',
+  geleverd: 'green',
   afgekeurd: 'red',
   betaald: 'green',
   geannuleerd: 'grey',
@@ -62,11 +65,7 @@ export function ProjectStatusBadge({ status }: { status: ProjectStatus }) {
 
 export function OriginBadge({ origin }: { origin: ArchitectOrigin }) {
   const { t } = useTranslation();
-  return (
-    <Badge tone={origin === 'agent_signed' ? 'blue' : 'amber'}>
-      {t(`origin.${origin}`)}
-    </Badge>
-  );
+  return <Badge tone={origin === 'agent_signed' ? 'blue' : 'amber'}>{t(`origin.${origin}`)}</Badge>;
 }
 
 /** Alleen tonen als de claim níét normaal bij de agent ligt. */
@@ -85,13 +84,7 @@ export function CommissionKindBadge({ kind }: { kind: CommissionKind }) {
   return <Badge tone={commissionTones[kind]}>{t(`commissionKind.${kind}`)}</Badge>;
 }
 
-export function RegionBadge({
-  inRegion,
-  override,
-}: {
-  inRegion: boolean;
-  override?: boolean;
-}) {
+export function RegionBadge({ inRegion, override }: { inRegion: boolean; override?: boolean }) {
   const { t } = useTranslation();
 
   if (override) {

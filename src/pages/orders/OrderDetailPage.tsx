@@ -16,8 +16,11 @@ import { formatDate, formatDateTime, money, percent } from '@/lib/format';
 import type { AppLanguage } from '@/lib/format';
 import type { OrderStatus } from '@/types/database';
 import { CommissionKindBadge, OrderStatusBadge } from '@/features/shared/badges';
+import { OrderProgress } from '@/features/orders/OrderProgress';
+import { OrderTimeline } from '@/features/orders/OrderTimeline';
 import {
   Alert,
+  Badge,
   Button,
   Card,
   CardBody,
@@ -32,20 +35,28 @@ import {
 const TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
   ingediend: ['goedgekeurd', 'afgekeurd', 'geannuleerd'],
   afgekeurd: ['ingediend', 'geannuleerd'],
-  goedgekeurd: ['betaald', 'afgekeurd', 'geannuleerd'],
+  goedgekeurd: ['in_productie', 'afgekeurd', 'geannuleerd'],
+  in_productie: ['onderweg', 'geannuleerd'],
+  onderweg: ['geleverd', 'geannuleerd'],
+  geleverd: ['retour'],
   betaald: ['retour', 'geannuleerd'],
   geannuleerd: [],
   retour: [],
 };
 
 const ACTION_LABEL: Record<OrderStatus, string> = {
-  ingediend: 'order.submit',
+  ingediend: 'order.resubmit',
   goedgekeurd: 'order.approve',
+  in_productie: 'order.toProduction',
+  onderweg: 'order.toTransit',
+  geleverd: 'order.toDelivered',
   afgekeurd: 'order.reject',
   betaald: 'order.markPaid',
   geannuleerd: 'order.cancel',
   retour: 'order.markReturn',
 };
+
+const PAYABLE: OrderStatus[] = ['goedgekeurd', 'in_productie', 'onderweg', 'geleverd'];
 
 export function OrderDetailPage() {
   const { orderId } = useParams<{ orderId: string }>();
@@ -63,33 +74,23 @@ export function OrderDetailPage() {
   const { data: collections = [] } = useCollections();
 
   const [pending, setPending] = useState<OrderStatus | null>(null);
+  const [payOpen, setPayOpen] = useState(false);
+  const [priceEdits, setPriceEdits] = useState<Record<string, string>>({});
 
   const collectionName = useMemo(
     () => new Map(collections.map((c) => [c.id, c.name])),
     [collections],
   );
-  const agentName = useMemo(
-    () => new Map(profiles.map((p) => [p.id, p.full_name])),
-    [profiles],
-  );
+  const agentName = useMemo(() => new Map(profiles.map((p) => [p.id, p.full_name])), [profiles]);
 
   const changeStatus = useMutation({
-    mutationFn: async ({
-      status,
-      reason,
-    }: {
-      status: OrderStatus;
-      reason?: string;
-    }) => {
+    mutationFn: async ({ status, reason }: { status: OrderStatus; reason?: string }) => {
       // De database zet approved_by, approved_at, paid_at en cancelled_at zelf
       // bij de overgang; de client stuurt alleen de nieuwe status mee.
       const patch: Record<string, unknown> = { status };
       if (status === 'afgekeurd') patch.rejection_reason = reason ?? null;
 
-      const { error: updateError } = await supabase
-        .from('orders')
-        .update(patch)
-        .eq('id', orderId!);
+      const { error: updateError } = await supabase.from('orders').update(patch).eq('id', orderId!);
       if (updateError) throw updateError;
     },
     onSuccess: () => {
@@ -98,6 +99,45 @@ export function OrderDetailPage() {
       void queryClient.invalidateQueries({ queryKey: ['orders'] });
       void queryClient.invalidateQueries({ queryKey: ['commission-entries', orderId] });
       void queryClient.invalidateQueries({ queryKey: ['commission-calc', orderId] });
+    },
+  });
+
+  const refreshOrder = () => {
+    void queryClient.invalidateQueries({ queryKey: ['order', orderId] });
+    void queryClient.invalidateQueries({ queryKey: ['orders'] });
+    void queryClient.invalidateQueries({ queryKey: ['order-messages', orderId] });
+    void queryClient.invalidateQueries({ queryKey: ['commission-entries', orderId] });
+    void queryClient.invalidateQueries({ queryKey: ['commission-calc', orderId] });
+  };
+
+  const markPaid = useMutation({
+    mutationFn: async () => {
+      const { error: updateError } = await supabase
+        .from('orders')
+        .update({ paid_at: new Date().toISOString() })
+        .eq('id', orderId!);
+      if (updateError) throw updateError;
+    },
+    onSuccess: () => {
+      setPayOpen(false);
+      refreshOrder();
+    },
+  });
+
+  const savePrices = useMutation({
+    mutationFn: async () => {
+      for (const [lineId, value] of Object.entries(priceEdits)) {
+        if (value.trim() === '' || Number.isNaN(Number(value))) continue;
+        const { error: lineError } = await supabase
+          .from('order_lines')
+          .update({ advice_price: Number(value), sale_price: Number(value) })
+          .eq('id', lineId);
+        if (lineError) throw lineError;
+      }
+    },
+    onSuccess: () => {
+      setPriceEdits({});
+      refreshOrder();
     },
   });
 
@@ -116,36 +156,27 @@ export function OrderDetailPage() {
     return (
       <Card>
         <CardBody>
-          <ErrorState
-            title={t('errors.notFoundTitle')}
-            description={t('errors.notFoundBody')}
-          />
+          <ErrorState title={t('errors.notFoundTitle')} description={t('errors.notFoundBody')} />
         </CardBody>
       </Card>
     );
   }
 
   const architect = architects.find((a) => a.id === order.architect_id);
-  const adviceTotal = order.order_lines.reduce(
-    (sum, line) => sum + Number(line.advice_price),
-    0,
-  );
-  const saleTotal = order.order_lines.reduce(
-    (sum, line) => sum + Number(line.sale_price),
-    0,
-  );
+  const adviceTotal = order.order_lines.reduce((sum, line) => sum + Number(line.advice_price), 0);
+  const saleTotal = order.order_lines.reduce((sum, line) => sum + Number(line.sale_price), 0);
   const discount = Math.max(0, adviceTotal - saleTotal);
 
   const canAgentEdit = order.status === 'ingediend' && order.agent_id === profile?.id;
   const available = isAdmin ? TRANSITIONS[order.status] : [];
+  const canMarkPaid = isAdmin && !order.paid_at && PAYABLE.includes(order.status);
+  const canAdjustPrice = isAdmin && order.status === 'ingediend';
 
   return (
     <>
       <PageHeader
         title={`${t('order.one')} ${order.reference ?? order.id.slice(0, 8)}`}
-        description={
-          architect ? `${architect.first_name} ${architect.last_name}` : undefined
-        }
+        description={architect ? `${architect.first_name} ${architect.last_name}` : undefined}
         action={
           canAgentEdit ? (
             <Button
@@ -162,9 +193,16 @@ export function OrderDetailPage() {
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           <Card>
+            <CardBody>
+              <OrderProgress status={order.status} paid={Boolean(order.paid_at)} />
+            </CardBody>
+          </Card>
+
+          <Card>
             <CardBody className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
                 <OrderStatusBadge status={order.status} />
+                {order.paid_at ? <Badge tone="green">{t('order.isPaid')}</Badge> : null}
                 {architect ? (
                   <Link
                     to={`/architecten/${architect.id}`}
@@ -178,10 +216,7 @@ export function OrderDetailPage() {
               <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
                 <Pair label={t('order.orderDate')} value={formatDate(order.order_date, lang)} />
                 {isAdmin ? (
-                  <Pair
-                    label={t('roles.agent')}
-                    value={agentName.get(order.agent_id) ?? '—'}
-                  />
+                  <Pair label={t('roles.agent')} value={agentName.get(order.agent_id) ?? '—'} />
                 ) : null}
                 {order.approved_at ? (
                   <Pair
@@ -202,17 +237,18 @@ export function OrderDetailPage() {
 
               {order.agent_notes ? (
                 <div>
-                  <p className="text-xs font-medium text-navy-400">
-                    {t('order.agentNotes')}
-                  </p>
-                  <p className="whitespace-pre-line text-sm text-navy-700">
-                    {order.agent_notes}
-                  </p>
+                  <p className="text-xs font-medium text-navy-400">{t('order.agentNotes')}</p>
+                  <p className="whitespace-pre-line text-sm text-navy-700">{order.agent_notes}</p>
                 </div>
               ) : null}
 
-              {isAdmin && available.length > 0 ? (
+              {isAdmin && (available.length > 0 || canMarkPaid) ? (
                 <div className="flex flex-wrap gap-2 border-t border-line pt-4">
+                  {canMarkPaid ? (
+                    <Button size="sm" onClick={() => setPayOpen(true)}>
+                      {t('order.markPaid')}
+                    </Button>
+                  ) : null}
                   {available.map((status) => (
                     <Button
                       key={status}
@@ -220,7 +256,7 @@ export function OrderDetailPage() {
                       variant={
                         status === 'afgekeurd' || status === 'geannuleerd'
                           ? 'danger'
-                          : status === 'betaald'
+                          : status === 'goedgekeurd'
                             ? 'primary'
                             : 'secondary'
                       }
@@ -246,9 +282,7 @@ export function OrderDetailPage() {
                     <th className="px-5 py-3 font-semibold text-navy-700">
                       {t('order.designName')}
                     </th>
-                    <th className="px-5 py-3 font-semibold text-navy-700">
-                      {t('order.shape')}
-                    </th>
+                    <th className="px-5 py-3 font-semibold text-navy-700">{t('order.shape')}</th>
                     <th className="px-5 py-3 text-right font-semibold text-navy-700">
                       {t('order.quantity')}
                     </th>
@@ -264,33 +298,78 @@ export function OrderDetailPage() {
                   {order.order_lines.map((line) => (
                     <tr key={line.id}>
                       <td className="px-5 py-4">
-                        {line.collection_id
-                          ? (collectionName.get(line.collection_id) ?? '—')
-                          : '—'}
+                        {line.collection_id ? (collectionName.get(line.collection_id) ?? '—') : '—'}
                       </td>
                       <td className="px-5 py-4">
-                        <p className="font-medium text-navy-800">
-                          {line.design_name ?? '—'}
+                        <p className="font-medium text-navy-800">{line.design_name ?? '—'}</p>
+                        <p className="text-xs text-navy-500">
+                          {[
+                            line.construction_name,
+                            line.width_cm && line.length_cm
+                              ? `${line.width_cm} × ${line.length_cm} cm`
+                              : null,
+                            line.area_m2 ? `${line.area_m2} m²` : null,
+                            line.price_per_m2 ? `${money(line.price_per_m2)}/m²` : null,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
                         </p>
-                        {line.width_cm && line.length_cm ? (
+                        {line.design_id ? (
                           <p className="text-xs text-navy-400">
-                            {line.width_cm} × {line.length_cm} cm
+                            {[
+                              line.color_mode === 'custom'
+                                ? [
+                                    line.color_ars && `ARS ${line.color_ars}`,
+                                    line.color_koreman && `Koreman ${line.color_koreman}`,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(', ') || t('catalog.customColor')
+                                : t('catalog.standardColor'),
+                              line.pile_height && `${t('catalog.pileHeight')} ${line.pile_height}`,
+                              line.material,
+                            ]
+                              .filter(Boolean)
+                              .join(' · ')}
                           </p>
+                        ) : null}
+                        {line.is_custom ? (
+                          <div className="mt-1 flex flex-wrap gap-1">
+                            <Badge tone="amber">+{line.surcharge_pct}%</Badge>
+                            {line.custom_reasons.map((r) => (
+                              <Badge key={r} tone="amber">
+                                {t(`catalog.reason.${r}`)}
+                              </Badge>
+                            ))}
+                          </div>
                         ) : null}
                         {line.custom_edits ? (
-                          <p className="mt-1 text-xs text-navy-500">
-                            {line.custom_edits}
-                          </p>
+                          <p className="mt-1 text-xs text-navy-500">{line.custom_edits}</p>
                         ) : null}
                       </td>
-                      <td className="px-5 py-4">
-                        {line.shape ? t(`shape.${line.shape}`) : '—'}
-                      </td>
+                      <td className="px-5 py-4">{line.shape ? t(`shape.${line.shape}`) : '—'}</td>
+                      <td className="px-5 py-4 text-right tabular-nums">{line.quantity}</td>
                       <td className="px-5 py-4 text-right tabular-nums">
-                        {line.quantity}
-                      </td>
-                      <td className="px-5 py-4 text-right tabular-nums">
-                        {money(line.advice_price)}
+                        {canAdjustPrice ? (
+                          <input
+                            type="number"
+                            min={0}
+                            step="0.01"
+                            aria-label={t('order.advicePrice')}
+                            value={priceEdits[line.id] ?? String(line.advice_price)}
+                            onChange={(e) =>
+                              setPriceEdits({ ...priceEdits, [line.id]: e.target.value })
+                            }
+                            className="w-28 rounded-lg border border-line px-2 py-1 text-right tabular-nums"
+                          />
+                        ) : (
+                          money(line.advice_price)
+                        )}
+                        {line.calculated_price != null &&
+                        Number(line.calculated_price) !== Number(line.advice_price) ? (
+                          <p className="text-xs text-navy-400">
+                            {t('order.calculated')}: {money(line.calculated_price)}
+                          </p>
+                        ) : null}
                       </td>
                       <td className="px-5 py-4 text-right tabular-nums">
                         {money(line.sale_price)}
@@ -300,7 +379,28 @@ export function OrderDetailPage() {
                 </tbody>
               </table>
             </div>
+            {canAdjustPrice ? (
+              <CardBody className="flex flex-wrap items-center justify-between gap-2 border-t border-line">
+                <p className="text-xs text-navy-400">{t('order.adjustPriceHelp')}</p>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={Object.keys(priceEdits).length === 0}
+                  loading={savePrices.isPending}
+                  onClick={() => savePrices.mutate()}
+                >
+                  {t('order.savePrices')}
+                </Button>
+              </CardBody>
+            ) : null}
+            {savePrices.error ? (
+              <CardBody>
+                <Alert tone="error">{(savePrices.error as Error).message}</Alert>
+              </CardBody>
+            ) : null}
           </Card>
+
+          <OrderTimeline orderId={order.id} />
         </div>
 
         <div className="space-y-4">
@@ -345,8 +445,7 @@ export function OrderDetailPage() {
                         <Row
                           label={t('commission.ownShare')}
                           value={money(
-                            Number(calculation.commission) -
-                              Number(calculation.subagent_amount),
+                            Number(calculation.commission) - Number(calculation.subagent_amount),
                           )}
                         />
                       </div>
@@ -398,6 +497,16 @@ export function OrderDetailPage() {
           </Card>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={payOpen}
+        onClose={() => setPayOpen(false)}
+        title={t('order.markPaid')}
+        description={t('order.markPaidHelp')}
+        confirmLabel={t('order.markPaid')}
+        loading={markPaid.isPending}
+        onConfirm={() => markPaid.mutate()}
+      />
 
       <ConfirmDialog
         open={Boolean(pending)}

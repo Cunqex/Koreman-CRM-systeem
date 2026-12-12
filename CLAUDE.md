@@ -26,3 +26,18 @@
   door `sync_samples()` halen.
 - "In bezit van" wordt gekoppeld via `sample_holder_aliases` (Koreman koppelt
   onbekende namen op de pagina Stalen).
+
+## Bestellen (catalogus en orderflow)
+- Designs staan in `designs` (bron: B2B-site, `supabase/seed/designs_b2b.sql`),
+  prijzen per m² per maakwijze in `design_prices`, toeslag in `catalog_settings`.
+  Beheer via de pagina Catalogus (admin).
+- De prijs per orderregel rekent de database uit (trigger `order_lines_a_price`;
+  de naam begint met `a_` zodat hij vóór `order_lines_check_collection` loopt).
+  `src/features/catalog/pricing.ts` is alleen een spiegel voor de live prijs in
+  de browser; houd die twee gelijk.
+- Maatwerk (+toeslag, één keer): afwijkende maat, vorm, kleur of maakwijze.
+- Status: ingediend (Aangevraagd) → goedgekeurd (Bevestigd) → in_productie →
+  onderweg → geleverd; plus afgekeurd/geannuleerd/retour. "Betaald" is een
+  markering (`paid_at`), geen status; commissie wordt dan geboekt.
+- Bestellingen gaan via `place_order()`; berichten en statusregels staan in
+  `order_messages`.

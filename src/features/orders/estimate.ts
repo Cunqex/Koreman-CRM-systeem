@@ -41,12 +41,8 @@ function round2(value: number) {
 }
 
 export function estimateCommission(input: EstimateInput): Estimate {
-  const adviceTotal = round2(
-    input.lines.reduce((sum, line) => sum + (line.advice_price || 0), 0),
-  );
-  const saleTotal = round2(
-    input.lines.reduce((sum, line) => sum + (line.sale_price || 0), 0),
-  );
+  const adviceTotal = round2(input.lines.reduce((sum, line) => sum + (line.advice_price || 0), 0));
+  const saleTotal = round2(input.lines.reduce((sum, line) => sum + (line.sale_price || 0), 0));
   const discount = Math.max(0, round2(adviceTotal - saleTotal));
 
   const base: Estimate = {

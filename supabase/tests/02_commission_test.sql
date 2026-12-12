@@ -208,9 +208,10 @@ begin
   return next;
 
   --------------------------------------------------- 10. ledger bij betaald
+  -- Betaald is een markering (paid_at) op een bevestigde order, geen status.
   update public.orders set status = 'goedgekeurd'
   where id = 'b0000000-0000-0000-0000-000000000008';
-  update public.orders set status = 'betaald'
+  update public.orders set paid_at = now()
   where id = 'b0000000-0000-0000-0000-000000000008';
 
   select count(*) into v_count from public.commission_entries
@@ -239,8 +240,8 @@ begin
   detail := format('bedrag %s', coalesce(v_sub::text, 'geen regel'));
   return next;
 
-  --------------------------------------------------- 11. clawback bij retour
-  update public.orders set status = 'retour'
+  --------------------------------------------------- 11. clawback bij annuleren
+  update public.orders set status = 'geannuleerd'
   where id = 'b0000000-0000-0000-0000-000000000008';
 
   select count(*), coalesce(sum(amount), 0) into v_count, v_total
@@ -248,12 +249,12 @@ begin
   where order_id = 'b0000000-0000-0000-0000-000000000008' and kind = 'clawback';
 
   ok := v_count = 2;
-  test := 'retour: twee verrekeningen (ook voor de subagent)';
+  test := 'geannuleerd na betaling: twee verrekeningen (ook voor de subagent)';
   detail := format('%s verrekeningen', v_count);
   return next;
 
   ok := v_total = -2150;
-  test := 'retour: verrekening is -2.150';
+  test := 'geannuleerd na betaling: verrekening is -2.150';
   detail := format('som %s', v_total);
   return next;
 
