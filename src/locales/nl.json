@@ -670,5 +670,11 @@
     "uploadImages": "Foto's uploaden",
     "imageUrlPlaceholder": "…of plak een link naar een foto",
     "addUrl": "Link toevoegen"
+  },
+  "sketch": {
+    "label": "Schetsen of foto's",
+    "hint": "Bijv. een schets van een organische of afwijkende vorm. Foto, afbeelding of PDF, max. 20 MB per bestand.",
+    "add": "Bestand toevoegen",
+    "tooLarge": "{{name}} is groter dan 20 MB."
   }
 }

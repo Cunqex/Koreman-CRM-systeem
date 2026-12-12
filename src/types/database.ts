@@ -311,6 +311,8 @@ export type OrderLineRow = {
   is_custom: boolean;
   custom_reasons: string[];
   surcharge_pct: number;
+  /** Schetsen/foto's, zie features/catalog/Sketches.tsx */
+  attachments: { path: string; name: string; type: string | null; size: number | null }[];
   created_at: string;
   updated_at: string;
 };

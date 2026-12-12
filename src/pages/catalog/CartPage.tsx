@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase';
 import { useSession } from '@/features/auth/SessionProvider';
 import { useArchitects, useProjects } from '@/features/architects/queries';
 import { useCart } from '@/features/catalog/cart';
+import { SketchList } from '@/features/catalog/Sketches';
 import {
   useCatalogSettings,
   useConstructionMethods,
@@ -95,6 +96,7 @@ export function CartPage() {
           material: l.material ?? '',
           quantity: l.quantity,
           notes: l.notes ?? '',
+          attachments: l.sketches ?? [],
         })),
       });
       if (error) throw error;
@@ -181,6 +183,7 @@ export function CartPage() {
                         {line.notes ? (
                           <p className="mt-1 text-xs text-navy-500">{line.notes}</p>
                         ) : null}
+                        <SketchList files={line.sketches} />
                       </div>
                       <p className="text-lg font-semibold tabular-nums text-navy-900">
                         {estimate?.total != null ? money(estimate.total) : '—'}
