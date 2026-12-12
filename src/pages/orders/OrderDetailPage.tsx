@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Ban, CheckCircle2, Pencil, Undo2, Wallet, X } from 'lucide-react';
+import { Ban, CheckCircle2, Link2, Pencil, Undo2, Wallet, X } from 'lucide-react';
 import { SketchList } from '@/features/catalog/Sketches';
 import { supabase } from '@/lib/supabase';
 import { useSession } from '@/features/auth/SessionProvider';
@@ -18,6 +18,7 @@ import type { AppLanguage } from '@/lib/format';
 import type { OrderStatus } from '@/types/database';
 import { CommissionKindBadge, OrderStatusBadge } from '@/features/shared/badges';
 import { OrderProgress } from '@/features/orders/OrderProgress';
+import { EditOrderLinksDialog } from '@/features/orders/EditOrderLinksDialog';
 import { OrderMessages, OrderStatusTimeline } from '@/features/orders/OrderTimeline';
 import {
   Alert,
@@ -92,6 +93,7 @@ export function OrderDetailPage() {
 
   const [pending, setPending] = useState<OrderStatus | null>(null);
   const [payOpen, setPayOpen] = useState(false);
+  const [linksOpen, setLinksOpen] = useState(false);
   const [priceEdits, setPriceEdits] = useState<Record<string, string>>({});
 
   const collectionName = useMemo(
@@ -200,8 +202,18 @@ export function OrderDetailPage() {
         title={`${t('order.one')} ${order.reference ?? order.id.slice(0, 8)}`}
         description={architect ? `${architect.first_name} ${architect.last_name}` : undefined}
         action={
-          canAgentEdit || sideActions.length > 0 ? (
+          canAgentEdit || isAdmin ? (
             <div className="flex flex-wrap items-center justify-end gap-2">
+              {isAdmin ? (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  icon={<Link2 className="h-4 w-4" />}
+                  onClick={() => setLinksOpen(true)}
+                >
+                  {t('order.editLinks')}
+                </Button>
+              ) : null}
               {canAgentEdit ? (
                 <Button
                   variant="secondary"
@@ -270,6 +282,7 @@ export function OrderDetailPage() {
 
               <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
                 <Pair label={t('order.orderDate')} value={formatDate(order.order_date, lang)} />
+                <Pair label={t('order.reference')} value={order.reference || '—'} />
                 {isAdmin ? (
                   <Pair label={t('roles.agent')} value={agentName.get(order.agent_id) ?? '—'} />
                 ) : null}
@@ -560,6 +573,10 @@ export function OrderDetailPage() {
           <OrderStatusTimeline orderId={order.id} />
         </div>
       </div>
+
+      {isAdmin ? (
+        <EditOrderLinksDialog open={linksOpen} onClose={() => setLinksOpen(false)} order={order} />
+      ) : null}
 
       <ConfirmDialog
         open={payOpen}

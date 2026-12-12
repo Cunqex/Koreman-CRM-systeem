@@ -418,7 +418,7 @@ export function DesignOrderPage() {
                   onClick={() => {
                     if (editing) cart.update(editing.key, config);
                     else cart.add(config);
-                    navigate('/bestellen/winkelmand');
+                    navigate('/bestellen/bestellijst');
                   }}
                 >
                   {editing ? t('catalog.updateLine') : t('catalog.addToCart')}

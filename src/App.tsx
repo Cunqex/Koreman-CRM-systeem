@@ -188,7 +188,11 @@ export default function App() {
                     <Route path="projecten/:projectId" element={<ProjectsPage />} />
 
                     <Route path="bestellen" element={<CatalogPage />} />
-                    <Route path="bestellen/winkelmand" element={<CartPage />} />
+                    <Route path="bestellen/bestellijst" element={<CartPage />} />
+                    <Route
+                      path="bestellen/winkelmand"
+                      element={<Navigate to="/bestellen/bestellijst" replace />}
+                    />
                     <Route path="bestellen/:designId" element={<DesignOrderPage />} />
 
                     <Route path="orders" element={<OrdersPage />} />

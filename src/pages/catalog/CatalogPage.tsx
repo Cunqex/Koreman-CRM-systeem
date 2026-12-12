@@ -96,7 +96,7 @@ export function CatalogPage() {
           <Button
             variant={lines.length > 0 ? 'primary' : 'secondary'}
             icon={<ShoppingBag className="h-4 w-4" />}
-            onClick={() => navigate('/bestellen/winkelmand')}
+            onClick={() => navigate('/bestellen/bestellijst')}
           >
             {t('catalog.cart')} {lines.length > 0 ? `(${lines.length})` : ''}
           </Button>
