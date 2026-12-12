@@ -263,7 +263,13 @@
     "send": "Send",
     "calculated": "Calculated",
     "adjustPriceHelp": "While the order is requested you can still adjust the price per line.",
-    "savePrices": "Save prices"
+    "savePrices": "Save prices",
+    "setStatusTo": "Set status to ‘{{status}}’",
+    "stepHint": "Click the highlighted step in the timeline to change the status.",
+    "statusChangeHelp": "The status becomes ‘{{status}}’. This also appears under Messages and status.",
+    "payment": "Payment",
+    "notPaid": "Not paid yet",
+    "payAfterApproval": "You can mark it as paid once the order is confirmed."
   },
   "orderStatus": {
     "ingediend": "Requested",
@@ -361,7 +367,14 @@
     "subagentShare": "Subagent share",
     "totalCommission": "Total commission",
     "payoutOutside": "Payout happens outside the portal. This overview is for information only.",
-    "readOnly": "Read only."
+    "readOnly": "Read only.",
+    "ineligible": {
+      "architect_excluded": "No commission: this architect is excluded from commission.",
+      "claim_not_with_agent": "No commission: this architect is not claimed by an agent.",
+      "no_contract": "No commission: the agent had no valid contract on the order date.",
+      "order_before_transfer": "No commission: this order was placed before the architect was transferred to the agent.",
+      "unknown": "No commission for this order."
+    }
   },
   "commissionKind": {
     "commission": "Commission",

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Pencil } from 'lucide-react';
+import { Ban, CheckCircle2, Pencil, Undo2, Wallet, X } from 'lucide-react';
 import { SketchList } from '@/features/catalog/Sketches';
 import { supabase } from '@/lib/supabase';
 import { useSession } from '@/features/auth/SessionProvider';
@@ -58,6 +58,22 @@ const ACTION_LABEL: Record<OrderStatus, string> = {
 };
 
 const PAYABLE: OrderStatus[] = ['goedgekeurd', 'in_productie', 'onderweg', 'geleverd'];
+
+/** Stappen die via de tijdlijn bovenaan gaan; de rest (afkeuren, annuleren, retour) staat rechtsboven. */
+const TIMELINE_STEPS: OrderStatus[] = [
+  'ingediend',
+  'goedgekeurd',
+  'in_productie',
+  'onderweg',
+  'geleverd',
+];
+
+const INELIGIBLE_REASONS = [
+  'architect_excluded',
+  'claim_not_with_agent',
+  'no_contract',
+  'order_before_transfer',
+];
 
 export function OrderDetailPage() {
   const { orderId } = useParams<{ orderId: string }>();
@@ -170,6 +186,11 @@ export function OrderDetailPage() {
 
   const canAgentEdit = order.status === 'ingediend' && order.agent_id === profile?.id;
   const available = isAdmin ? TRANSITIONS[order.status] : [];
+  const stepTargets = available.filter((s) => TIMELINE_STEPS.includes(s));
+  // Afkeuren kan alleen zolang de bestelling nog niet bevestigd is.
+  const sideActions = available.filter(
+    (s) => !TIMELINE_STEPS.includes(s) && (s !== 'afgekeurd' || order.status === 'ingediend'),
+  );
   const canMarkPaid = isAdmin && !order.paid_at && PAYABLE.includes(order.status);
   const canAdjustPrice = isAdmin && order.status === 'ingediend';
 
@@ -179,14 +200,42 @@ export function OrderDetailPage() {
         title={`${t('order.one')} ${order.reference ?? order.id.slice(0, 8)}`}
         description={architect ? `${architect.first_name} ${architect.last_name}` : undefined}
         action={
-          canAgentEdit ? (
-            <Button
-              variant="secondary"
-              icon={<Pencil className="h-4 w-4" />}
-              onClick={() => navigate(`/orders/${order.id}/bewerken`)}
-            >
-              {t('common.edit')}
-            </Button>
+          canAgentEdit || sideActions.length > 0 ? (
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {canAgentEdit ? (
+                <Button
+                  variant="secondary"
+                  icon={<Pencil className="h-4 w-4" />}
+                  onClick={() => navigate(`/orders/${order.id}/bewerken`)}
+                >
+                  {t('common.edit')}
+                </Button>
+              ) : null}
+              {sideActions.map((status) => (
+                <Button
+                  key={status}
+                  size="sm"
+                  variant="secondary"
+                  className={
+                    status === 'afgekeurd' || status === 'geannuleerd'
+                      ? 'text-status-redfg hover:bg-red-50'
+                      : undefined
+                  }
+                  icon={
+                    status === 'geannuleerd' ? (
+                      <X className="h-4 w-4" />
+                    ) : status === 'afgekeurd' ? (
+                      <Ban className="h-4 w-4" />
+                    ) : (
+                      <Undo2 className="h-4 w-4" />
+                    )
+                  }
+                  onClick={() => setPending(status)}
+                >
+                  {t(ACTION_LABEL[status])}
+                </Button>
+              ))}
+            </div>
           ) : null
         }
       />
@@ -195,7 +244,12 @@ export function OrderDetailPage() {
         <div className="space-y-4 lg:col-span-2">
           <Card>
             <CardBody>
-              <OrderProgress status={order.status} paid={Boolean(order.paid_at)} />
+              <OrderProgress
+                status={order.status}
+                paid={Boolean(order.paid_at)}
+                clickable={stepTargets}
+                onStepClick={setPending}
+              />
             </CardBody>
           </Card>
 
@@ -243,31 +297,6 @@ export function OrderDetailPage() {
                 </div>
               ) : null}
 
-              {isAdmin && (available.length > 0 || canMarkPaid) ? (
-                <div className="flex flex-wrap gap-2 border-t border-line pt-4">
-                  {canMarkPaid ? (
-                    <Button size="sm" onClick={() => setPayOpen(true)}>
-                      {t('order.markPaid')}
-                    </Button>
-                  ) : null}
-                  {available.map((status) => (
-                    <Button
-                      key={status}
-                      size="sm"
-                      variant={
-                        status === 'afgekeurd' || status === 'geannuleerd'
-                          ? 'danger'
-                          : status === 'goedgekeurd'
-                            ? 'primary'
-                            : 'secondary'
-                      }
-                      onClick={() => setPending(status)}
-                    >
-                      {t(ACTION_LABEL[status])}
-                    </Button>
-                  ))}
-                </div>
-              ) : null}
             </CardBody>
           </Card>
 
@@ -403,6 +432,38 @@ export function OrderDetailPage() {
           <Card>
             <CardHeader title={t('commission.one')} />
             <CardBody className="space-y-3 text-sm">
+              <div className="rounded-lg border border-line px-3 py-2.5">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-navy-400">{t('order.payment')}</span>
+                  {order.paid_at || order.status === 'betaald' ? (
+                    <Badge tone="green">
+                      <span className="inline-flex items-center gap-1">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        {t('order.isPaid')}
+                      </span>
+                    </Badge>
+                  ) : (
+                    <span className="text-navy-600">{t('order.notPaid')}</span>
+                  )}
+                </div>
+                {order.paid_at ? (
+                  <p className="mt-1 text-xs text-navy-400">
+                    {t('order.paidAt')} {formatDateTime(order.paid_at, lang)}
+                  </p>
+                ) : null}
+                {canMarkPaid ? (
+                  <Button
+                    size="sm"
+                    className="mt-2 w-full"
+                    icon={<Wallet className="h-4 w-4" />}
+                    onClick={() => setPayOpen(true)}
+                  >
+                    {t('order.markPaid')}
+                  </Button>
+                ) : isAdmin && !order.paid_at && order.status === 'ingediend' ? (
+                  <p className="mt-1 text-xs text-navy-400">{t('order.payAfterApproval')}</p>
+                ) : null}
+              </div>
               <Row label={t('order.adviceTotal')} value={money(adviceTotal)} />
               <Row label={t('order.saleTotal')} value={money(saleTotal)} />
               <Row
@@ -430,7 +491,12 @@ export function OrderDetailPage() {
                         strong
                       />
                     ) : (
-                      <Alert tone="info">{calculation.ineligible_reason}</Alert>
+                      <Alert tone="info">
+                        {calculation.ineligible_reason &&
+                        INELIGIBLE_REASONS.includes(calculation.ineligible_reason)
+                          ? t(`commission.ineligible.${calculation.ineligible_reason}`)
+                          : t('commission.ineligible.unknown')}
+                      </Alert>
                     )}
                     {calculation.subagent_amount ? (
                       <div className="mt-2 space-y-1">
@@ -508,6 +574,9 @@ export function OrderDetailPage() {
         open={Boolean(pending)}
         onClose={() => setPending(null)}
         title={pending ? t(ACTION_LABEL[pending]) : ''}
+        description={
+          pending ? t('order.statusChangeHelp', { status: t(`orderStatus.${pending}`) }) : undefined
+        }
         requireReason={pending === 'afgekeurd'}
         reasonLabel={t('order.rejectionReason')}
         danger={pending === 'afgekeurd' || pending === 'geannuleerd'}
