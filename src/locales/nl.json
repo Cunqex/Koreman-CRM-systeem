@@ -257,8 +257,8 @@
     "toDelivered": "Geleverd",
     "isPaid": "Betaald",
     "markPaidHelp": "De commissie voor deze bestelling wordt dan definitief geboekt. Dit kun je niet ongedaan maken.",
-    "timeline": "Berichten en status",
-    "timelineHelp": "Alles over deze bestelling, voor Koreman en de agent zichtbaar.",
+    "timeline": "Berichten",
+    "timelineHelp": "Berichten tussen Koreman en de agent over deze bestelling.",
     "messagePlaceholder": "Schrijf een bericht… (Ctrl+Enter om te versturen)",
     "send": "Versturen",
     "calculated": "Berekend",
@@ -266,10 +266,13 @@
     "savePrices": "Prijzen opslaan",
     "setStatusTo": "Zet status op ‘{{status}}’",
     "stepHint": "Klik op de gemarkeerde stap in de tijdlijn om de status te wijzigen.",
-    "statusChangeHelp": "De status wordt ‘{{status}}’. Dit verschijnt ook bij Berichten en status.",
+    "statusChangeHelp": "De status wordt ‘{{status}}’. Dit verschijnt ook in de tijdlijn.",
     "payment": "Betaling",
     "notPaid": "Nog niet betaald",
-    "payAfterApproval": "Markeren als betaald kan zodra de bestelling is bevestigd."
+    "payAfterApproval": "Markeren als betaald kan zodra de bestelling is bevestigd.",
+    "noMessages": "Nog geen berichten.",
+    "statusTimeline": "Tijdlijn",
+    "statusTimelineEmpty": "Nog niets vastgelegd."
   },
   "orderStatus": {
     "ingediend": "Aangevraagd",

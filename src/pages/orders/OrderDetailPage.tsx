@@ -18,7 +18,7 @@ import type { AppLanguage } from '@/lib/format';
 import type { OrderStatus } from '@/types/database';
 import { CommissionKindBadge, OrderStatusBadge } from '@/features/shared/badges';
 import { OrderProgress } from '@/features/orders/OrderProgress';
-import { OrderTimeline } from '@/features/orders/OrderTimeline';
+import { OrderMessages, OrderStatusTimeline } from '@/features/orders/OrderTimeline';
 import {
   Alert,
   Badge,
@@ -296,7 +296,6 @@ export function OrderDetailPage() {
                   <p className="whitespace-pre-line text-sm text-navy-700">{order.agent_notes}</p>
                 </div>
               ) : null}
-
             </CardBody>
           </Card>
 
@@ -425,7 +424,7 @@ export function OrderDetailPage() {
             ) : null}
           </Card>
 
-          <OrderTimeline orderId={order.id} />
+          <OrderMessages orderId={order.id} />
         </div>
 
         <div className="space-y-4">
@@ -557,6 +556,8 @@ export function OrderDetailPage() {
               )}
             </CardBody>
           </Card>
+
+          <OrderStatusTimeline orderId={order.id} />
         </div>
       </div>
 

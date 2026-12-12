@@ -257,8 +257,8 @@
     "toDelivered": "Delivered",
     "isPaid": "Paid",
     "markPaidHelp": "The commission for this order is then booked for good. This can't be undone.",
-    "timeline": "Messages and status",
-    "timelineHelp": "Everything about this order, visible to Koreman and the agent.",
+    "timeline": "Messages",
+    "timelineHelp": "Messages between Koreman and the agent about this order.",
     "messagePlaceholder": "Write a message… (Ctrl+Enter to send)",
     "send": "Send",
     "calculated": "Calculated",
@@ -266,10 +266,13 @@
     "savePrices": "Save prices",
     "setStatusTo": "Set status to ‘{{status}}’",
     "stepHint": "Click the highlighted step in the timeline to change the status.",
-    "statusChangeHelp": "The status becomes ‘{{status}}’. This also appears under Messages and status.",
+    "statusChangeHelp": "The status becomes ‘{{status}}’. This also appears in the timeline.",
     "payment": "Payment",
     "notPaid": "Not paid yet",
-    "payAfterApproval": "You can mark it as paid once the order is confirmed."
+    "payAfterApproval": "You can mark it as paid once the order is confirmed.",
+    "noMessages": "No messages yet.",
+    "statusTimeline": "Timeline",
+    "statusTimelineEmpty": "Nothing recorded yet."
   },
   "orderStatus": {
     "ingediend": "Requested",
