@@ -173,14 +173,19 @@ export function DesignOrderPage() {
         <div className="space-y-4 lg:col-span-3">
           <Card>
             <CardHeader title={t('catalog.configure')} />
-            <CardBody className="grid gap-4 sm:grid-cols-2">
+            <CardBody className="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
               {available.length === 0 ? (
-                <Alert tone="warning" className="sm:col-span-2">
+                <Alert tone="warning" className="sm:col-span-2 lg:col-span-3">
                   {t('catalog.noPrices')}
                 </Alert>
               ) : null}
 
-              <Field label={t('catalog.construction')} htmlFor="construction" required>
+              <Field
+                label={t('catalog.construction')}
+                htmlFor="construction"
+                required
+                className="lg:col-span-2"
+              >
                 <Select
                   id="construction"
                   value={config.constructionId}
@@ -218,7 +223,7 @@ export function DesignOrderPage() {
               </Field>
 
               {design.standard_sizes.length > 0 ? (
-                <div className="sm:col-span-2">
+                <div className="sm:col-span-2 lg:col-span-3">
                   <p className="mb-1.5 text-sm font-medium text-navy-700">
                     {t('catalog.standardSizes')}
                   </p>
@@ -270,6 +275,16 @@ export function DesignOrderPage() {
                   inputMode="numeric"
                   value={config.lengthCm || ''}
                   onChange={(e) => set({ lengthCm: Number(e.target.value) })}
+                />
+              </Field>
+
+              <Field label={t('order.quantity')} htmlFor="qty" required>
+                <Input
+                  id="qty"
+                  type="number"
+                  min={1}
+                  value={config.quantity}
+                  onChange={(e) => set({ quantity: Math.max(1, Number(e.target.value) || 1) })}
                 />
               </Field>
 
@@ -338,20 +353,15 @@ export function DesignOrderPage() {
                 )}
               </Field>
 
-              <Field label={t('order.quantity')} htmlFor="qty" required>
-                <Input
-                  id="qty"
-                  type="number"
-                  min={1}
-                  value={config.quantity}
-                  onChange={(e) => set({ quantity: Math.max(1, Number(e.target.value) || 1) })}
-                />
-              </Field>
 
-              <Field label={t('catalog.lineNotes')} htmlFor="notes" className="sm:col-span-2">
+              <Field
+                label={t('catalog.lineNotes')}
+                htmlFor="notes"
+                className="sm:col-span-2 lg:col-span-2"
+              >
                 <Textarea
                   id="notes"
-                  rows={3}
+                  rows={2}
                   value={config.notes ?? ''}
                   placeholder={t('catalog.lineNotesPlaceholder')}
                   onChange={(e) => set({ notes: e.target.value })}
@@ -361,7 +371,7 @@ export function DesignOrderPage() {
               <Field
                 label={t('sketch.label')}
                 hint={t('sketch.hint')}
-                className="sm:col-span-2"
+                className="sm:col-span-2 lg:col-span-3"
               >
                 <SketchUploader
                   files={config.sketches ?? []}
@@ -371,35 +381,37 @@ export function DesignOrderPage() {
             </CardBody>
           </Card>
 
-          <Card>
-            <CardBody className="space-y-2 text-sm">
-              <PriceRow label={t('catalog.area')} value={`${estimate.area} m²`} />
-              <PriceRow
-                label={t('catalog.pricePerM2')}
-                value={price ? money(price.price_per_m2) : '—'}
-              />
-              {estimate.reasons.length > 0 ? (
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-navy-400">
-                    {t('catalog.customSurcharge', { pct: estimate.surcharge })}
-                  </span>
-                  <span className="flex flex-wrap gap-1">
-                    {estimate.reasons.map((r) => (
-                      <Badge key={r} tone="amber">
-                        {t(`catalog.reason.${r}`)}
-                      </Badge>
-                    ))}
-                  </span>
+          {/* Prijs en knop blijven onderin beeld staan tijdens het invullen. */}
+          <div className="sticky bottom-3 z-10">
+            <Card className="shadow-pop">
+              <CardBody className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+                <div className="min-w-0 flex-1 space-y-1">
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-navy-600">
+                    <span className="tabular-nums">{estimate.area} m²</span>
+                    <span className="text-navy-300">·</span>
+                    <span className="tabular-nums">
+                      {price ? money(price.price_per_m2) : '—'}/m²
+                    </span>
+                    {estimate.reasons.length > 0 ? (
+                      <>
+                        <span className="text-navy-300">·</span>
+                        <span>{t('catalog.customSurcharge', { pct: estimate.surcharge })}</span>
+                        {estimate.reasons.map((r) => (
+                          <Badge key={r} tone="amber">
+                            {t(`catalog.reason.${r}`)}
+                          </Badge>
+                        ))}
+                      </>
+                    ) : null}
+                  </p>
+                  <p className="text-xs text-navy-400">{t('catalog.priceDisclaimer')}</p>
                 </div>
-              ) : null}
-              <div className="flex items-baseline justify-between border-t border-line pt-3">
-                <span className="font-medium text-navy-700">{t('catalog.indicativePrice')}</span>
-                <span className="text-2xl font-bold tabular-nums text-navy-900">
-                  {estimate.total !== null ? money(estimate.total) : '—'}
-                </span>
-              </div>
-              <p className="text-xs text-navy-400">{t('catalog.priceDisclaimer')}</p>
-              <div className="flex justify-end pt-2">
+                <div className="text-right">
+                  <p className="text-xs text-navy-400">{t('catalog.indicativePrice')}</p>
+                  <p className="text-2xl font-bold tabular-nums text-navy-900">
+                    {estimate.total !== null ? money(estimate.total) : '—'}
+                  </p>
+                </div>
                 <Button
                   icon={<ShoppingBag className="h-4 w-4" />}
                   disabled={!valid}
@@ -411,20 +423,11 @@ export function DesignOrderPage() {
                 >
                   {editing ? t('catalog.updateLine') : t('catalog.addToCart')}
                 </Button>
-              </div>
-            </CardBody>
-          </Card>
+              </CardBody>
+            </Card>
+          </div>
         </div>
       </div>
     </>
-  );
-}
-
-function PriceRow({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex items-baseline justify-between gap-3">
-      <span className="text-navy-400">{label}</span>
-      <span className="tabular-nums text-navy-800">{value}</span>
-    </div>
   );
 }
