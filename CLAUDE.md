@@ -39,5 +39,7 @@
 - Status: ingediend (Aangevraagd) → goedgekeurd (Bevestigd) → in_productie →
   onderweg → geleverd; plus afgekeurd/geannuleerd/retour. "Betaald" is een
   markering (`paid_at`), geen status; commissie wordt dan geboekt.
-- Bestellingen gaan via `place_order()`; berichten en statusregels staan in
-  `order_messages`.
+- Bestellingen gaan via `place_order()` (security definer, controleert zelf
+  wie waarvoor mag bestellen: eigen architecten, of als hoofdagent die van je
+  subagenten; de order komt dan op naam van de subagent). Berichten en
+  statusregels staan in `order_messages`.
