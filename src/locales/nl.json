@@ -635,7 +635,12 @@
     "orderNotesPlaceholder": "Leverdatum, adres, contactpersoon…",
     "indicativeTotal": "Indicatief totaal",
     "adminOrderHint": "Je plaatst deze bestelling als admin; hij komt op naam van de agent van de gekozen architect.",
-    "placeOrder": "Bestelling plaatsen"
+    "placeOrder": "Bestelling plaatsen",
+    "orderFor": "Bestellen voor",
+    "myself": "Mijzelf",
+    "allAgents": "Alle agenten",
+    "subagent": "subagent",
+    "orderForHint": "De bestelling komt op naam van deze subagent; jij ziet hem ook."
   },
   "catalogAdmin": {
     "title": "Catalogus",

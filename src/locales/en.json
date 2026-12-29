@@ -635,7 +635,12 @@
     "orderNotesPlaceholder": "Delivery date, address, contact person…",
     "indicativeTotal": "Indicative total",
     "adminOrderHint": "You are placing this order as admin; it is assigned to the agent of the chosen architect.",
-    "placeOrder": "Place order"
+    "placeOrder": "Place order",
+    "orderFor": "Order for",
+    "myself": "Myself",
+    "allAgents": "All agents",
+    "subagent": "subagent",
+    "orderForHint": "The order is placed in this subagent's name; you can see it too."
   },
   "catalogAdmin": {
     "title": "Catalogue",

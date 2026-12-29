@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ImageOff, Pencil, Plus, Send, Trash2 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useSession } from '@/features/auth/SessionProvider';
-import { useArchitects, useProjects } from '@/features/architects/queries';
+import { useArchitects, useProfiles, useProjects } from '@/features/architects/queries';
 import { useCart } from '@/features/catalog/cart';
 import { SketchList } from '@/features/catalog/Sketches';
 import {
@@ -35,14 +35,29 @@ export function CartPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { isAdmin } = useSession();
+  const { isAdmin, profile } = useSession();
   const cart = useCart();
   const { data: designs = [] } = useDesigns();
   const { data: methods = [] } = useConstructionMethods();
   const { data: prices = [] } = useDesignPrices();
   const { data: settings } = useCatalogSettings();
   const { data: architects = [] } = useArchitects();
+  const { data: profiles = [] } = useProfiles();
 
+  // Hoofdagent: kies eerst voor wie (jijzelf of een subagent), dan de architect.
+  // Admin: kies optioneel een agent om de architectenlijst te filteren.
+  const agentOptions = useMemo(() => {
+    if (!profile) return [];
+    if (isAdmin) {
+      return profiles.filter((p) => p.is_active && (p.role === 'agent' || p.role === 'subagent'));
+    }
+    if (profile.role !== 'agent') return [];
+    const subs = profiles.filter((p) => p.is_active && p.parent_agent_id === profile.id);
+    return subs.length > 0 ? [profile, ...subs] : [];
+  }, [profiles, profile, isAdmin]);
+
+  const [agentId, setAgentId] = useState<string | null>(null);
+  const selectedAgent = agentId ?? (isAdmin ? '' : (profile?.id ?? ''));
   const [architectId, setArchitectId] = useState('');
   const [projectId, setProjectId] = useState('');
   const [reference, setReference] = useState('');
@@ -70,6 +85,7 @@ export function CartPage() {
   const total = rows.reduce((sum, r) => sum + (r.estimate?.total ?? 0), 0);
   const sortedArchitects = [...architects]
     .filter((a) => a.status !== 'inactief')
+    .filter((a) => agentOptions.length === 0 || !selectedAgent || a.agent_id === selectedAgent)
     .sort((a, b) =>
       (a.company_name || `${a.first_name} ${a.last_name}`).localeCompare(
         b.company_name || `${b.first_name} ${b.last_name}`,
@@ -215,6 +231,37 @@ export function CartPage() {
               <CardHeader title={t('catalog.checkout')} />
               <CardBody className="space-y-4">
                 {place.error ? <Alert tone="error">{(place.error as Error).message}</Alert> : null}
+                {agentOptions.length > 0 ? (
+                  <Field
+                    label={t('catalog.orderFor')}
+                    htmlFor="orderFor"
+                    hint={
+                      !isAdmin && selectedAgent && selectedAgent !== profile?.id
+                        ? t('catalog.orderForHint')
+                        : undefined
+                    }
+                  >
+                    <Select
+                      id="orderFor"
+                      value={selectedAgent}
+                      onChange={(e) => {
+                        setAgentId(e.target.value);
+                        setArchitectId('');
+                        setProjectId('');
+                      }}
+                    >
+                      {isAdmin ? <option value="">{t('catalog.allAgents')}</option> : null}
+                      {agentOptions.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.id === profile?.id
+                            ? `${t('catalog.myself')} (${p.full_name})`
+                            : p.full_name}
+                          {isAdmin && p.role === 'subagent' ? ` · ${t('catalog.subagent')}` : ''}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                ) : null}
                 <Field label={t('architect.one')} htmlFor="architect" required>
                   <Select
                     id="architect"
